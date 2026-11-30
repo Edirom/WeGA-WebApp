@@ -265,7 +265,7 @@
         </xsl:element>
     </xsl:template>
 
-    <xsl:template match="tei:listEvent[@type='timeline']/tei:event">
+    <xsl:template match="tei:event[parent::tei:listEvent/@type='timeline']">
         <xsl:variable name="prev" select="preceding-sibling::tei:event[1]" as="element(tei:event)?"/>
         <!--
             the event type doubles as CSS class (icon and color);
