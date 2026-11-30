@@ -46,6 +46,8 @@ Entry point for AI coding agents working in this repository. Humans: start with
 - **UI strings need both dictionaries.** A key missing from `dictionary_de.xml` or
   `dictionary_en.xml` only logs a warning, so the page looks fine and the string is silently empty.
 - **Templates must be well-formed XHTML.** eXist refuses to parse anything else.
+- **Keep HTML structure in templates.** XQuery templating functions provide values for
+  template nodes; do not construct whole HTML structures in XQuery. See STYLEGUIDE.md.
 - **Check WeGA-WebApp-lib before writing a new templating function.** `app-shared:print`,
   `app-shared:if-matches`, `app-shared:each` and friends cover most cases.
 - **Do not rename, reformat or translate old code as a side effect.** Older camelCase

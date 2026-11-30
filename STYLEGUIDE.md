@@ -128,6 +128,10 @@ declare function app:create-doc-link($doc as document-node()?, $lang as xs:strin
 ## HTML templates (`templates/`)
 
 - Valid XHTML, self-closing void elements (`<meta … />`).
+- Keep page and component HTML structure in the template files. XQuery templating functions supply data
+  and inject text or attribute values into template nodes; they must not build whole
+  HTML structures and return them to the template. Use template elements with
+  `app-shared:each` and conditional helpers for dynamic structure.
 - All dynamic content goes through eXist HTML templating attributes:
   `data-template="prefix:function"` plus `data-template-key`, `data-template-attr`, …
   Prefer the generic helpers from WeGA-WebApp-lib (`app-shared:print`,
