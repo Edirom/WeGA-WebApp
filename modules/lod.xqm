@@ -277,7 +277,7 @@ declare %private function lod:DC.subject($model as map(*), $lang as xs:string) a
 declare %private function lod:DC.creator($model as map(*)) as xs:string? {
     if($model('docID') = ('indices', 'home', 'search')) then 'Carl-Maria-von-Weber-Gesamtausgabe'
     else if($model?specID or $model?chapID) then 'Carl-Maria-von-Weber-Gesamtausgabe'
-    else if(config:get-doctype-by-id($model('docID'))) then map:get(config:get-svn-props($model('docID')), 'author')
+    else if(config:get-doctype-by-id($model('docID'))) then map:get(config:get-vcs-props($model('docID')), 'author')
     else ()
 };
 
@@ -287,7 +287,7 @@ declare %private function lod:DC.creator($model as map(*)) as xs:string? {
 declare %private function lod:DC.date($model as map(*)) as xs:string? {
     if($model('docID') = ('indices', 'home', 'search')) then string(config:getDateTimeOfLastDBUpdate())
     else if($model?specID or $model?chapID) then string(config:getDateTimeOfLastDBUpdate())
-    else if(config:get-doctype-by-id($model('docID')) and exists(config:get-svn-props($model('docID')))) then map:get(config:get-svn-props($model('docID')), 'dateTime')
+    else if(config:get-doctype-by-id($model('docID')) and exists(config:get-vcs-props($model('docID')))) then map:get(config:get-vcs-props($model('docID')), 'dateTime')
     else ()
 };
 
