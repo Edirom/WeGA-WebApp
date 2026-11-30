@@ -65,12 +65,12 @@ declare function local:reindex($docType as xs:string) as xs:boolean {
 };
 
 let $data := request:get-data()
-let $func := request:get-parameter('func', 'getCurrentSvnRev')
+let $func := request:get-parameter('func', 'getCurrentVcsCommit')
 let $docType := request:get-parameter('docType', 'biblio')
 
 return 
     switch($func)
-    case 'getCurrentSvnRev' return config:getCurrentSvnRev()
+    case 'getCurrentVcsCommit' return config:getCurrentVcsCommit()
     case 'patch-vcs-history' return local:patch-vcs-history($data)
     case 'delete-resources' return local:delete-resources($data)
     case 'reindex' return local:reindex($docType)

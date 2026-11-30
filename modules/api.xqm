@@ -197,7 +197,7 @@ declare function api:application-status($model as map(*)*) as map(*) {
             map:entry('results',
                  map {
                  "status": if($healthy) then "healthy" else "unhealthy",
-                 "svnRevision": if (config:getCurrentSvnRev()) then config:getCurrentSvnRev() else 0,
+                 "vcsCommit": if (config:getCurrentVcsCommit()) then config:getCurrentVcsCommit() else 0,
                  "deployment": xs:dateTime($config:repo-descriptor/repo:deployed),
                  "version": config:expath-descriptor()/data(@version)
              }
@@ -519,7 +519,7 @@ declare %private function api:findByID($id as xs:string) as document-node()* {
 
 (:
 declare function api:ant-currentSvnRev($model as map(*)) as xs:int? {
-    config:getCurrentSvnRev()
+    config:getCurrentVcsCommit()
 };
 
 declare function api:ant-deleteResources($model as map(*)) {
