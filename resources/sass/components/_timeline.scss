@@ -31,18 +31,18 @@ $timeline-icon-backing: 2.35rem;  // white disc interrupting the axis
 // (on narrow screens 5% is smaller than half the white disc)
 $timeline-air: "max(#{$timeline-gap}, #{$timeline-icon-backing * .5 + .25rem})";
 $timeline-group-gap: .5rem;       // extra air below a year group (on top of the last row's padding)
-$timeline-pill-bg: #333;
+$timeline-pill-bg: #646464;
 $timeline-card-bg: #f5f5f5;
-$timeline-card-bg-hover: #eef6ff;
+$timeline-card-bg-hover: #f0f0f0;
 
 // event types: color + Font Awesome icon (solid style, as code point).
 // Keys double as CSS classes = TEI event/@type values.
 $timeline-event-types: (
-  archive:     (#06c    "\f187"), // box-archive
-  edition:     (#0a6    "\f02d"), // book
-  outreach:    (#a8483c "\e533"), // people-group
-  honour:      (#b88a00 "\f005"), // star
-  publication: (#639    "\f70e"), // scroll
+  archive:     (#0064b4 "\f187"), // box-archive
+  edition:     (#0064b4 "\f02d"), // book
+  outreach:    (#0064b4 "\e533"), // people-group
+  honour:      (#0064b4 "\f005"), // star
+  publication: (#0064b4 "\f70e"), // scroll
 );
 
 // ----- helpers -----
@@ -132,6 +132,7 @@ $timeline-curve-to-left:  timeline-curve('M1 0 C1 18 59 6 59 24'); // right (20%
     // fixed line height: the segment behind the pill (> li::after) has a
     // fixed height and must not depend on the line height of the page
     line-height: 1.5;
+    font-family: "CamingoDos-Regular", Helvetica, Arial, sans-serif;
   }
   > li.left .year { left: $timeline-axis-left; }
 
@@ -142,7 +143,7 @@ $timeline-curve-to-left:  timeline-curve('M1 0 C1 18 59 6 59 24'); // right (20%
   // otherwise win, tearing gaps into the axis
   ul {
     list-style: none;
-    margin: .75rem 0 0 !important;
+    margin: .5rem 0 0 !important;
     padding: 0;
 
     li {
@@ -193,7 +194,7 @@ $timeline-curve-to-left:  timeline-curve('M1 0 C1 18 59 6 59 24'); // right (20%
 
         &:hover { background: $timeline-card-bg-hover; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
 
-        strong { display: block; font-size: 1.05em; color: #222; }
+        strong { display: block; font-size: 1.05em; }
       }
       &.left > div { grid-column: 1; text-align: right; } // mirrored
 
@@ -204,7 +205,7 @@ $timeline-curve-to-left:  timeline-curve('M1 0 C1 18 59 6 59 24'); // right (20%
       &::before {
         position: absolute;
         left: $timeline-axis;
-        top: 0;
+        top: 5px;
         width: $timeline-icon-backing;
         line-height: $timeline-icon-backing;
         transform: translateX(-50%);
@@ -221,7 +222,7 @@ $timeline-curve-to-left:  timeline-curve('M1 0 C1 18 59 6 59 24'); // right (20%
       &.bend::before { top: var(--bend-pad); }
     }
 
-    p { margin: .2rem 0 0 !important; color: #444; }
+    p { margin: .2rem 0 0 !important; }
   }
 
   // date detail in the column on the far side of the axis, aligned towards
@@ -236,6 +237,7 @@ $timeline-curve-to-left:  timeline-curve('M1 0 C1 18 59 6 59 24'); // right (20%
     font-size: .85em;
     line-height: 1.3;
     overflow-wrap: break-word;
+    font-family: "CamingoDos-Regular", Helvetica, Arial, sans-serif;
   }
   ul li.left time { grid-column: 3; text-align: left; }
 
