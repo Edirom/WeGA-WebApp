@@ -205,6 +205,10 @@
             <xsl:when test="$event/@when">
                 <xsl:value-of select="substring($event/@when, 1, 4)"/>
             </xsl:when>
+            <!-- a range within one year is labelled with that year only -->
+            <xsl:when test="$event/@from and $event/@to and substring($event/@from, 1, 4) = substring($event/@to, 1, 4)">
+                <xsl:value-of select="substring($event/@from, 1, 4)"/>
+            </xsl:when>
             <xsl:when test="$event/@from and $event/@to">
                 <xsl:value-of select="concat(substring($event/@from, 1, 4), '–', substring($event/@to, 1, 4))"/>
             </xsl:when>
