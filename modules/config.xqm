@@ -17,7 +17,6 @@ declare namespace request="http://exist-db.org/xquery/request";
 declare namespace session="http://exist-db.org/xquery/session";
 declare namespace util="http://exist-db.org/xquery/util";
 
-import module namespace json="http://www.json.org";
 import module namespace functx="http://www.functx.com";
 import module namespace wdt="http://xquery.weber-gesamtausgabe.de/modules/wdt" at "wdt.xqm";
 import module namespace str="http://xquery.weber-gesamtausgabe.de/modules/str" at "xmldb:exist:///db/apps/WeGA-WebApp-lib/xquery/str.xqm";
@@ -594,7 +593,7 @@ declare function config:set-openapi-option($key as xs:string*, $value as item()?
         case xs:string return
             try { parse-json($value) }
             catch * { $value } (: parse-json() fails for simple string values  :)
-        case node() return parse-json(json:xml-to-json($value)) (: the output of json:xml-to-json() seems to be a string, not a map object :)
+        case node() return parse-json(xml-to-json($value))
         case array(*) return $value
         case map(*) return $value
         default return config:log('warn', 'config:set-openapi-option(): failed to convert value of ' || string-join($key, '.') || ' to a JSON object.')
