@@ -352,7 +352,15 @@ declare %private function oai:list-page($verb as xs:string, $lang as xs:string, 
                         element { QName('http://www.openarchives.org/OAI/2.0/', $verb) } {
                             (
                                 for $c in $page
-                                return oai:build-record($c?docID, $c?doc, $c?docType, $c?lastMod, $lang, $verb eq 'ListRecords'),
+                                return
+                                    if($verb eq 'ListIdentifiers')
+                                    then oai:record-header(
+                                        $c?docID,
+                                        $c?docType,
+                                        $c?lastMod,
+                                        oai:redirect-type($c?doc) = ('duplicate', 'deletion')
+                                    )
+                                    else oai:build-record($c?docID, $c?doc, $c?docType, $c?lastMod, $lang, true()),
                                 $resumption
                             )
                         }
