@@ -29,7 +29,7 @@ declare function local:patch-vcs-history($patch as document-node()) {
 };
 
 declare function local:delete-resources($data as xs:string) {
-    (: <!-- Be warned: Deletions are not removed from the subversionHistory! --> :)
+    (: <!-- Be warned: Deletions are not removed from the Version Control System History! --> :)
     for $path in tokenize(normalize-space(util:binary-to-string($data)), '\s+')
     let $fullPathResource:= local:get-resource-path($path)
     let $fullPathCollection := local:get-collection-path($path)
