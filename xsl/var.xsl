@@ -285,7 +285,7 @@
             <xsl:for-each select="tei:desc[@type='date']">
                 <xsl:element name="time">
                     <xsl:if test="parent::tei:event/@when">
-                        <xsl:attribute name="datetime" select="parent::tei:event/@when"/>
+                        <xsl:attribute name="datetime" select="parent::tei:event/data(@when)"/>
                     </xsl:if>
                     <xsl:apply-templates/>
                 </xsl:element>
