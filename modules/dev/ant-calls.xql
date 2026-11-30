@@ -14,7 +14,7 @@ import module namespace str="http://xquery.weber-gesamtausgabe.de/modules/str" a
 
 declare variable $local:wega-docTypes as xs:string+ := for $func in wdt:members('unary-docTypes') return $func(())('name') (: = all supported docTypes :);
 
-declare function local:patch-subversion-history($patch as document-node()) {
+declare function local:patch-vcs-history($patch as document-node()) {
     if($patch/dictionary/@head castable as xs:integer) then (
         update value $config:vcs-change-history-file/dictionary/@head with $patch/dictionary/data(@head),
         update value $config:vcs-change-history-file/dictionary/@dateTime with $patch/dictionary/data(@dateTime),
@@ -71,7 +71,7 @@ let $docType := request:get-parameter('docType', 'biblio')
 return 
     switch($func)
     case 'getCurrentSvnRev' return config:getCurrentSvnRev()
-    case 'patch-subversion-history' return local:patch-subversion-history($data)
+    case 'patch-vcs-history' return local:patch-vcs-history($data)
     case 'delete-resources' return local:delete-resources($data)
     case 'reindex' return local:reindex($docType)
     default return error(QName('wega','error'), 'no function parameter given or wrong function name')
