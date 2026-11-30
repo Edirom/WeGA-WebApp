@@ -155,8 +155,8 @@ declare %private function oai:resolve-identifier($identifier as xs:string?) as x
 
 declare %private function oai:is-valid-datetime-param($value as xs:string?) as xs:boolean {
     empty($value) or $value eq ''
-    or matches($value, '^\d{4}-\d{2}-\d{2}$')
-    or matches($value, '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
+    or (matches($value, '^\d{4}-\d{2}-\d{2}$') and $value castable as xs:date)
+    or (matches($value, '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$') and $value castable as xs:dateTime)
 };
 
 declare %private function oai:parse-datetime-param($value as xs:string?, $endOfDay as xs:boolean) as xs:dateTime? {
