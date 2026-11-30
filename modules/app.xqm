@@ -450,7 +450,7 @@ declare
                 $text
             }
         }
-        let $last-page := ceiling(count($model('search-results')) div config:entries-per-page()) 
+        let $last-page := (ceiling(count($model('search-results')) div config:entries-per-page())) cast as xs:integer
         return
         (
             if($page le 1) then
