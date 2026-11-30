@@ -41,8 +41,9 @@ Entry point for AI coding agents working in this repository. Humans: start with
   build. After `ant`, check that `dist/resources/css/styles.css` and
   `dist/api/v1/openapi.json` exist.
 - **Any change to rendered HTML breaks the regression tests.** Regenerate the affected
-  expected results (`ant -DdocType=<type> reset-expected-results`), read the diff, and commit
-  it separately from the code change.
+  expected results (`ant -DdocType=<type> reset-expected-results`), read the 
+  diff, sort out the unnecessary changes, and commit it separately from the 
+  code change.
 - **UI strings need both dictionaries.** A key missing from `dictionary_de.xml` or
   `dictionary_en.xml` only logs a warning, so the page looks fine and the string is silently empty.
 - **Templates must be well-formed XHTML.** eXist refuses to parse anything else.
