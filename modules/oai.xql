@@ -70,6 +70,14 @@ declare %private function oai:permalink($docID as xs:string) as xs:string {
     config:permalink($docID)
 };
 
+declare %private function oai:raw-doc($docID as xs:string) as document-node()? {
+    let $collectionPath := config:getCollectionPath($docID)
+    let $docURL := $collectionPath || '/' || $docID || '.xml'
+    return
+        if($collectionPath and doc-available($docURL)) then doc($docURL)
+        else ()
+};
+
 declare %private function oai:format-datetime($dt as xs:dateTime) as xs:string {
     let $utc := adjust-dateTime-to-timezone($dt, xs:dayTimeDuration('PT0S'))
     return format-dateTime($utc, '[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01]Z')
@@ -134,7 +142,15 @@ declare %private function oai:redirect-type($doc as document-node()?) as xs:stri
 
 declare %private function oai:resolve-identifier($identifier as xs:string?) as xs:string? {
     let $docID := if($identifier) then functx:substring-after-last($identifier, '/') else ()
-    return if($docID and config:get-doctype-by-id($docID)) then $docID else ()
+    return
+        if(
+            $docID
+            and string(oai:permalink($docID)) eq $identifier
+            and config:get-doctype-by-id($docID)
+            and oai:raw-doc($docID)
+        )
+        then $docID
+        else ()
 };
 
 declare %private function oai:is-valid-datetime-param($value as xs:string?) as xs:boolean {
