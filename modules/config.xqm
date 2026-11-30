@@ -48,8 +48,8 @@ declare variable $config:options-file as document-node() := doc($config:options-
 (: provide quick access to the options by pushing them to a map object :)
 declare variable $config:options as map(xs:string, xs:string*) := map:merge($config:options-file//entry ! map:entry(./string(@xml:id), str:normalize-space(.)));
 declare variable $config:data-collection-path as xs:string := config:get-option('dataCollectionPath');
-declare variable $config:svn-change-history-file as document-node()? := 
-    if(doc-available($config:data-collection-path || '/subversionHistory.xml')) then doc($config:data-collection-path || '/subversionHistory.xml')
+declare variable $config:vcs-change-history-file as document-node()? := 
+    if(doc-available($config:data-collection-path || '/vcsHistory.xml')) then doc($config:data-collection-path || '/vcsHistory.xml')
     else ();
 declare variable $config:tmp-collection-path as xs:string := $config:app-root || '/tmp';
 declare variable $config:xsl-collection-path as xs:string := $config:app-root || '/xsl';
@@ -417,7 +417,7 @@ declare function config:getCollectionPath($docID as xs:string) as xs:string? {
 
 (:~
  : Returns whether WeGA-data was updated after a given dateTime. 
- : If $dateTime is not castable as xs:dateTime or $config:svn-change-history-file is not present it returns true().
+ : If $dateTime is not castable as xs:dateTime or $config:vcs-change-history-file is not present it returns true().
  :
  : @author Peter Stadler
  : @param $dateTime the date to check
@@ -429,38 +429,37 @@ declare function config:eXistDbWasUpdatedAfterwards($dateTime as xs:dateTime?) a
 };
 
 (:~
- : Retrieves the dateTime of last eXist-db update by checking svnChangeHistoryFile
+ : Retrieves the dateTime of last eXist-db update by checking vcsChangeHistoryFile
  :
  : @author Peter Stadler
  : @return xs:dateTime
 :)
 declare function config:getDateTimeOfLastDBUpdate() as xs:dateTime? {
-    if($config:svn-change-history-file) then xmldb:last-modified($config:data-collection-path, 'subversionHistory.xml')
+    if($config:vcs-change-history-file) then xmldb:last-modified($config:data-collection-path, 'vcsHistory.xml')
     else ()
 };
 
 (:~
- : Returns the current head revision of the database as given by the 'svnChangeHistoryFile'
+ : Returns the current head commit of the database as given by the 'vcsHistory.xml'
  :
  : @author Peter Stadler
  : @return xs:int
 :)
-declare function config:getCurrentSvnRev() as xs:int? {
-    if($config:svn-change-history-file/dictionary/@head castable as xs:int) then $config:svn-change-history-file/dictionary/@head cast as xs:int
+declare function config:getCurrentVcsCommit() as xs:int? {
+    if($config:vcs-change-history-file/dictionary/@head castable as xs:int) then $config:vcs-change-history-file/dictionary/@head cast as xs:int
     else ()
 };
 
 (:~
- : Retrieves some subversion properties (latest revision, author, dateTime) for a given document ID
+ : Retrieves some version control properties (latest commit, author, dateTime) for a given document ID
  :
  : @author Peter Stadler
  : @param $docID the document ID
  : @return map()
 :)
-
-declare function config:get-svn-props($docID as xs:string) as map(*) {
+declare function config:get-vcs-props($docID as xs:string) as map(*) {
     map:merge(
-        for $prop in $config:svn-change-history-file//id($docID)/@*
+        for $prop in $config:vcs-change-history-file//id($docID)/@*
         return map:entry(local-name($prop), data($prop))
     )
 };
