@@ -49,14 +49,14 @@ import module namespace str="…/modules/str" at "xmldb:exist:///db/apps/WeGA-We
 
 ### Functions
 
-- **Every function gets an xqDoc comment** with `@param` for each parameter and
-  `@return`. `@author` is customary, `@see` and `@version` optional.
+- **Every function gets an xqDoc comment** with mandatory `@param` for each 
+  parameter and mandatory `@return`. `@see`, `@author` and `@version` are 
+  optional.
 
 ```xquery
 (:~
  : Creates an xhtml:a link to a WeGA document
  :
- : @author Peter Stadler
  : @param $doc the document to create the link for
  : @param $lang the language switch (en, de)
  : @return an xhtml:a element
@@ -69,7 +69,8 @@ declare function app:create-doc-link($doc as document-node()?, $lang as xs:strin
   (`app:createDocLink`, `bibl:printCitation`); keep them, but do not add new ones.
   Exception: API functions mirror their OpenAPI path file, e.g.
   `api:documents-findByAuthor` ↔ `api/v1/openapi/paths/documents-findByAuthor.yaml`.
-- Always declare parameter and return types (`as xs:string`, `as element(xhtml:span)*`).
+- Always declare parameter with type and return types (`as xs:string`, `as 
+  element(xhtml:span)*`).
 - Internal helpers are `declare %private function`.
 - Templating functions (called from HTML via `data-template`) take
   `($node as node(), $model as map(*), …)` and return a map or nodes. Use the
@@ -158,7 +159,8 @@ declare function app:create-doc-link($doc as document-node()?, $lang as xs:strin
   `jquery.loadmask.js` and `greedynav.js`.
 - New code: `const`/`let`, arrow functions, template literals, JSDoc on exported
   functions (see `wega-common.js`). Legacy jQuery plugins (`$.fn.…`) in `init.js`
-  are kept as they are.
+  are kept as they are, avoid jQuery in new code. Use `wega-common.js` for 
+  shared helpers.
 - Single quotes and semicolons in new code (older code in `init.js` is inconsistent).
 
 ## Tests (`testing/`)
