@@ -176,10 +176,12 @@ declare %private function oai:error($code as xs:string, $message as xs:string) a
 :)
 declare %private function oai:validate-params($allowed as xs:string*, $required as xs:string*) as element(oai:error)? {
     let $given := oai:known-params()
+    let $repeated := $given[count(request:get-parameter(., ())) gt 1]
     let $unknown := $given[not(. = $allowed)]
     let $missing := $required[not(. = $given)]
     return
-        if(exists($unknown)) then oai:error('badArgument', 'Illegal argument(s) for this verb: ' || string-join($unknown, ', '))
+        if(exists($repeated)) then oai:error('badArgument', 'Repeated argument(s): ' || string-join($repeated, ', '))
+        else if(exists($unknown)) then oai:error('badArgument', 'Illegal argument(s) for this verb: ' || string-join($unknown, ', '))
         else if(exists($missing)) then oai:error('badArgument', 'Missing required argument(s): ' || string-join($missing, ', '))
         else ()
 };
@@ -289,13 +291,16 @@ declare %private function oai:get-record($lang as xs:string, $identifier as xs:s
             if(empty($docID))
             then oai:error('idDoesNotExist', 'No record found for identifier "' || $identifier || '".')
             else
-                let $doc := crud:doc($docID)
+                let $doc := oai:raw-doc($docID)
                 let $docType := config:get-doctype-by-id($docID)
                 let $lastMod := oai:last-modified($docID)
                 return
-                    <GetRecord xmlns="http://www.openarchives.org/OAI/2.0/">
-                        {oai:build-record($docID, $doc, $docType, $lastMod, $lang, true())}
-                    </GetRecord>
+                    if(empty($doc))
+                    then oai:error('idDoesNotExist', 'No record found for identifier "' || $identifier || '".')
+                    else
+                        <GetRecord xmlns="http://www.openarchives.org/OAI/2.0/">
+                            {oai:build-record($docID, $doc, $docType, $lastMod, $lang, true())}
+                        </GetRecord>
 };
 
 (: ==================== ListIdentifiers / ListRecords ======================= :)
