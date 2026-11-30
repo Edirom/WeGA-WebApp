@@ -15,6 +15,7 @@ declare namespace output="http://www.w3.org/2010/xslt-xquery-serialization";
 declare namespace request="http://exist-db.org/xquery/request";
 declare namespace response="http://exist-db.org/xquery/response";
 declare namespace oai="http://www.openarchives.org/OAI/2.0/";
+declare namespace xmldb="http://exist-db.org/xquery/xmldb";
 
 import module namespace functx="http://www.functx.com";
 import module namespace crud="http://xquery.weber-gesamtausgabe.de/modules/crud" at "crud.xqm";
@@ -75,7 +76,7 @@ declare %private function oai:format-datetime($dt as xs:dateTime) as xs:string {
 };
 
 (:~
- : Get the last date of modification from dataHistory.xml. Fallback: current dateTime
+ : Get the last modification date from subversionHistory.xml, falling back to the eXist resource timestamp.
  : @author Dennis Ried
  : @param $docID The ID of the document
  : @return The date as xs:dateTime
@@ -85,7 +86,18 @@ declare %private function oai:last-modified($docID as xs:string) as xs:dateTime 
     return
         if($props?dateTime castable as xs:dateTime)
         then ($props?dateTime => xs:dateTime())
-        else (fn:current-dateTime())
+        else oai:database-last-modified($docID)
+};
+
+declare %private function oai:database-last-modified($docID as xs:string) as xs:dateTime {
+    let $collectionPath := config:getCollectionPath($docID)
+    let $lastModified :=
+        if($collectionPath) then xmldb:last-modified($collectionPath, $docID || '.xml')
+        else ()
+    return
+        if($lastModified castable as xs:dateTime)
+        then xs:dateTime($lastModified)
+        else error(xs:QName('oai:missingDatestamp'), 'No stable modification date available for record ' || $docID || '.')
 };
 
 (:~
@@ -95,7 +107,16 @@ declare %private function oai:last-modified($docID as xs:string) as xs:dateTime 
 declare %private function oai:earliest-datestamp() as xs:dateTime {
     if($config:svn-change-history-file/dictionary/@dateTime castable as xs:dateTime)
     then xs:dateTime($config:svn-change-history-file/dictionary/@dateTime)
-    else fn:current-dateTime()
+    else
+        let $recordDatestamps :=
+            for $spec in $oai:sets ! ?spec
+            for $doc in crud:data-collection($spec)
+            let $redirectType := oai:redirect-type($doc)
+            where empty($redirectType) or $redirectType ne 'redirect'
+            return oai:last-modified(oai:doc-id($doc))
+        return
+            if(exists($recordDatestamps)) then min($recordDatestamps)
+            else error(xs:QName('oai:missingEarliestDatestamp'), 'No stable earliest datestamp is available.')
 };
 
 (:~
