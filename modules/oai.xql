@@ -38,7 +38,6 @@ declare variable $oai:list-size as xs:integer :=
 :)
 declare variable $oai:sets := (
     map { 'spec': 'persons', 'name': 'Personen' },
-    map { 'spec': 'characters', 'name': 'Fiktive und mythologische Figuren' },
     map { 'spec': 'orgs', 'name': 'Institutionen' },
     map { 'spec': 'places', 'name': 'Orte' },
     map { 'spec': 'letters', 'name': 'Briefe' },
