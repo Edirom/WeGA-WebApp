@@ -73,6 +73,8 @@ declare variable $config:default-date-picture-string := function($lang as xs:str
     else ()
 };
 
+declare variable $config:INVALID_JSON_STRING := QName("http://xquery.weber-gesamtausgabe.de/modules/config", "JsonImportError");
+
 (:~
  : get and set language variable
  : if $lang is an empty-sequence or an empty string, the function first looks at the URL, 
@@ -589,30 +591,38 @@ declare function config:api-base($openapi-config as map(*)?) as xs:string? {
 declare function config:set-openapi-option($key as xs:string*, $value as item()?) as item()? {
     let $openapi.json := fn:json-doc($config:openapi-config-path)
     let $valueJSON := 
-        typeswitch($value)
-        case xs:string return
-            try { parse-json($value) }
-            catch * { $value } (: parse-json() fails for simple string values  :)
-        case node() return parse-json(xml-to-json($value))
-        case array(*) return $value
-        case map(*) return $value
-        default return config:log('warn', 'config:set-openapi-option(): failed to convert value of ' || string-join($key, '.') || ' to a JSON object.')
-    let $update := config:map-put-recursive($openapi.json, $key, $valueJSON)
-    let $serialize-json := function($json as item()) as xs:string {
-        serialize($json, <output:serialization-parameters><output:method>json</output:method></output:serialization-parameters>)
-    }
-    let $update2string := $serialize-json($update)
-    let $fileName := functx:substring-after-last($config:openapi-config-path, '/')
-    let $collection := functx:substring-before-last($config:openapi-config-path, '/')
-    let $update := 
-        try { 
-            xmldb:store($collection, $fileName, $update2string, 'application/json'),
-            config:log('debug', 'set openapi option "' || string-join($key, '.') || '" to "' || $serialize-json($valueJSON) || '"')
+        try {
+            typeswitch($value)
+            case xs:string return
+                try { parse-json($value) }
+                catch * { $value } (: parse-json() fails for simple string values  :)
+            case node() return parse-json(xml-to-json($value))
+            case array(*) return $value
+            case map(*) return $value
+            case empty-sequence() return ()
+            default return $config:INVALID_JSON_STRING
         }
-        catch * { config:log('error', 'config:set-openapi-option(): failed to set openapi option "' || string-join($key, '.') || '" to "' || $serialize-json($valueJSON) || '" -- Error was ' || string-join(($err:code, $err:description), ' ;; ')) }
+        catch * { $config:INVALID_JSON_STRING }
     return
-        if($update) then $valueJSON
-        else ()
+        if($valueJSON instance of xs:QName)
+        then config:log('warn', 'config:set-openapi-option(): failed to convert value of ' || string-join($key, '.') || ' to a JSON object.')
+        else
+            let $update := config:map-put-recursive($openapi.json, $key, $valueJSON)
+            let $serialize-json := function($json as item()?) as xs:string {
+                serialize($json, <output:serialization-parameters><output:method>json</output:method></output:serialization-parameters>)
+            }
+            let $update2string := $serialize-json($update)
+            let $fileName := functx:substring-after-last($config:openapi-config-path, '/')
+            let $collection := functx:substring-before-last($config:openapi-config-path, '/')
+            let $update := 
+                try { 
+                    xmldb:store($collection, $fileName, $update2string, 'application/json'),
+                    config:log('debug', 'set openapi option "' || string-join($key, '.') || '" to "' || $serialize-json($valueJSON) || '"')
+                }
+                catch * { config:log('error', 'config:set-openapi-option(): failed to set openapi option "' || string-join($key, '.') || '" to "' || $serialize-json($valueJSON) || '" -- Error was ' || string-join(($err:code, $err:description), ' ;; ')) }
+            return
+                if($update) then $valueJSON
+                else ()
 };
 
 (:~
