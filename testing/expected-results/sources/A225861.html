@@ -255,7 +255,7 @@
             <label class="custom-control-label" for="rdg-marker"><span>Lesarten</span> Δ</label>
         </div>
         <div class="custom-control custom-switch">
-            <input class="custom-control-input" type="checkbox" id="textConst-marker" data-toggle-class=".noteMarker:contains('‡'), .tei_del" checked="checked" />
+            <input class="custom-control-input" type="checkbox" id="textConst-marker" data-toggle-class=".noteMarker:contains('‡'), .spanMarker, .tei_del, .tei_delSpan, .source-toc-deleted" checked="checked" />
             <label class="custom-control-label" for="textConst-marker"><span>Textkonstitution</span> ‡</label>
         </div>
         <div class="custom-control custom-switch">
@@ -472,7 +472,12 @@
                         
                         
                         
-                        
+                        <div>
+                            <h3 class="media-heading">Entstehung</h3>
+                            <div>
+                                <p>–</p>
+                            </div>
+                        </div>
                         
                                                 
                         
@@ -743,9 +748,9 @@
                                             </ul>
                                         </li>
                                     </ul>
-                                    <div class="additionalAnnotationsHeading"><a href="#additionalAnnotations-textConstitution" class="collapseMarker collapsed" data-toggle="collapse" role="button" aria-expanded="false" aria-controls="additionalAnnotations-textConstitution"><span class="sr-only">Weitere Anmerkungen</span></a><strong>Weitere Anmerkungen</strong></div>
-                                    <div id="additionalAnnotations-textConstitution" class="apparatusCollapse collapse">
-                                        <ul class="apparatus textConstitution additionalAnnotations">
+                                    <strong>Herausgeberanmerkungen</strong>
+                                    <ul class="hands additionalAnnotations tei_list">
+                                        <li class="collapsible"><a href="#additionalAnnotations-textConstitution" class="collapseMarker collapsed" data-toggle="collapse" role="button" aria-expanded="false" aria-controls="additionalAnnotations-textConstitution"><span class="sr-only">Unleserliche Stellen, Fehlerkorrekturen, Ergänzungen und Anmerkungen</span></a>Unleserliche Stellen, Fehlerkorrekturen, Ergänzungen und Anmerkungen<ul id="additionalAnnotations-textConstitution" class="apparatus apparatusCollapse textConstitution collapse">
                                             <li>
                                                 <div class="row">
                                                     <div class="col-1 text-nowrap"><a href="#transcription" data-href="#backref-d10e19" class="apparatus-link">1.</a></div>
@@ -782,8 +787,9 @@
                                                     <div class="apparatusEntry col-11" id="d10e356" data-title="unsichere Lesung" data-counter="32" data-href="#d10e356"><span class="tei_lemma">„ungesehn“</span>unsichere Lesung</div>
                                                 </div>
                                             </li>
-                                        </ul>
-                                    </div>
+                                            </ul>
+                                        </li>
+                                    </ul>
                                     <ul class="apparatus commentary"></ul>
                                     <ul class="apparatus rdg"></ul>
                                 </div>
