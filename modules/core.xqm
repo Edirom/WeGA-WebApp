@@ -197,7 +197,7 @@ declare %private function core:remove-old-entries-from-idfile($IDFile as documen
  : @param $exceptions a sequence of forbidden numbers 
  : @return 
  :)
-declare %private function core:random-ID($max as xs:int, $exceptions as xs:int*) as xs:int? {
+declare %private function core:random-ID($max as xs:integer, $exceptions as xs:integer*) as xs:integer? {
     if(count(distinct-values($exceptions)[. lt $max]) ge $max) then wega-util:log-to-file('warn', 'core:random-ID(): Failed to create a random ID')
     else 
         let $newID := util:random($max)

@@ -494,12 +494,12 @@ declare function config:get-xsl-params($params as map(*)?) as element(parameters
  : This dedicated function is needed to update the "limit" preference which is not
  : POSTed to the API by the frontend but set via GET parameter.
  :)
-declare function config:entries-per-page() as xs:int {
+declare function config:entries-per-page() as xs:integer {
     let $urlParam := if(request:exists()) then request:get-parameter('limit', ()) else ()
     return
-        if($urlParam castable as xs:int and xs:int($urlParam) = (10,25,50))
-        then config:set-preferences(map { 'limit': xs:int($urlParam) })?limit
-        else config:get-preferences()?limit
+        if($urlParam castable as xs:integer and xs:integer($urlParam) = (10,25,50))
+        then config:set-preferences(map { 'limit': xs:integer($urlParam) })?limit => xs:integer()
+        else config:get-preferences()?limit => xs:integer()
 };
 
 (:~

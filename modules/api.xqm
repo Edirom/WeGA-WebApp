@@ -1267,7 +1267,7 @@ declare function api:validate-preferences($data as item(), $model as map(*)) as 
                 return
                     if($pref = 'limit')
                     then if(number($request-obj?($pref)) = $prefs?limit?enum) 
-                        then map:entry($pref, $request-obj?($pref) => xs:int())
+                        then map:entry($pref, $request-obj?($pref) => xs:integer())
                         else error($api:INVALID_PARAMETER, 'limit parameter must be one of ' || string-join($prefs?limit?enum, ', '))
                     else map:entry($pref, $request-obj?($pref) => wega-util-shared:semantic-boolean())
             )

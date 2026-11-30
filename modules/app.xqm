@@ -439,8 +439,8 @@ declare
     %templates:default("page", "1")
     %templates:default("lang", "en")
     function app:pagination($node as node(), $model as map(*), $page as xs:string, $lang as xs:string) as element(xhtml:li)* {
-        let $page := if($page castable as xs:int) then xs:int($page) else 1
-        let $a-element := function($page as xs:int, $text as xs:string) {
+        let $page := if($page castable as xs:integer) then xs:integer($page) else 1
+        let $a-element := function($page as xs:integer, $text as xs:string) {
             element xhtml:a {
                 attribute class {'page-link'},
                 (: for AJAX pages (e.g. correspondence) called from a person page we need the data-url attribute :) 
@@ -852,7 +852,7 @@ declare
     %templates:wrap
     function app:index-news-items($node as node(), $model as map(*)) as map(*) {
         map {
-            'news' : subsequence(core:getOrCreateColl('news', 'indices', true()), 1, xs:int(config:get-option('maxNews')))
+            'news' : subsequence(core:getOrCreateColl('news', 'indices', true()), 1, xs:integer(config:get-option('maxNews')))
         }
 };
 
