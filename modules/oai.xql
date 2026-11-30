@@ -129,8 +129,8 @@ declare %private function oai:earliest-datestamp() as xs:dateTime {
 
 (:~
  : Determines whether a document is a redirect stub and, if so, of which kind.
- : Untyped tei:ref redirects (transparently resolved by crud:doc()) are internal
- : aliases and yield (); "duplicate"/"deletion" refs mark an OAI deleted record.
+ : Untyped tei:ref redirects are internal aliases and yield ();
+ : "duplicate"/"deletion" refs mark an OAI deleted record.
 :)
 declare %private function oai:redirect-type($doc as document-node()?) as xs:string? {
     let $ref := $doc/*/*:ref[1]
