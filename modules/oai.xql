@@ -7,8 +7,8 @@ xquery version "3.1" encoding "UTF-8";
  :  Central endpoint (/oai) dispatching on the "verb" request parameter:
  :  Identify, ListMetadataFormats, ListSets, GetRecord, ListIdentifiers, ListRecords.
  :
- :  Records whose file consists of a single tei:ref[@type = ('duplicate','deletion')]
- :  redirect (see crud:doc()) are exposed as OAI-PMH deleted records (header/@status="deleted").
+ :  Records represented by a single tei:ref[@type = ('duplicate','deletion')]
+ :  are exposed as OAI-PMH deleted records (header/@status="deleted").
  :)
 
 declare namespace output="http://www.w3.org/2010/xslt-xquery-serialization";
