@@ -99,9 +99,8 @@ The test targets themselves run on the host and need `prettydiff` and `vnu-jar` 
 ```bash
 ant yarn                # once: installs prettydiff and vnu-jar into node_modules
 ant docker_run          # optional: build + start the test container
-ant yarn                # install host-side test tools, also needed with Docker
 ant test                # xqsuite unit tests + HTML regression tests
-ant check-html          # validate expected results with the Nu HTML checker
+ant docker_cleanup      # optional: tear down the test container
 ```
 
 Two kinds of tests exist:
@@ -120,8 +119,10 @@ ant -DdocType=letters reset-expected-results   # one document type
 ant reset-all-expected-results                 # everything
 ```
 
-Add new test pages by appending a URL to the matching `testing/urls/*.txt` and resetting
-that doc type. New document types need an entry in `build.xml` (`test`) and
+New test pages need to be added to the `WeGA-data-testing` package first.
+The `testing/urls/<docType>.txt` files must then be updated as well as the 
+expected results. 
+New document types need an entry in `build.xml` (`test`) and
 `testing/ant-testing.xml` (`reset-all-expected-results`).
 
 ## Releases
