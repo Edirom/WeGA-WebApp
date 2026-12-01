@@ -404,10 +404,9 @@
             <xsl:variable name="date-desc" select="tei:desc[@type='date'][normalize-space()][1]" as="element(tei:desc)?"/>
             <xsl:variable name="date-detail" select="wega:timeline-date-detail(., $lang)" as="xs:string?"/>
             <xsl:if test="exists($date-desc) or exists($date-detail)">
-                <xsl:element name="time">
-                    <xsl:if test="@when">
-                        <xsl:attribute name="datetime" select="data(@when)"/>
-                    </xsl:if>
+                <!-- a span, not an HTML time element: the date detail is free text (e.g. "ab 1991") -->
+                <xsl:element name="span">
+                    <xsl:attribute name="class" select="'date'"/>
                     <xsl:choose>
                         <xsl:when test="exists($date-desc)">
                             <xsl:apply-templates select="$date-desc/node()"/>

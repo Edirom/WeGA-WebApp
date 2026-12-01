@@ -227,7 +227,7 @@ $timeline-curve-to-left:  timeline-curve('M1 0 C1 18 59 6 59 24'); // right (20%
 
   // date detail in the column on the far side of the axis, aligned towards
   // the axis; a long one wraps within the column
-  time {
+  .date {
     grid-column: 1;
     grid-row: 1;
     align-self: start;
@@ -239,14 +239,14 @@ $timeline-curve-to-left:  timeline-curve('M1 0 C1 18 59 6 59 24'); // right (20%
     overflow-wrap: break-word;
     font-family: "CamingoDos-Regular", Helvetica, Arial, sans-serif;
   }
-  ul li.left time { grid-column: 3; text-align: left; }
+  ul li.left .date { grid-column: 3; text-align: left; }
 
   // narrow screens: the date column is too small for a word, so the date
   // detail moves above its card
   @include media-breakpoint-down(sm) {
-    time { grid-column: 3; margin: .6rem 0 .3rem; text-align: left; }
+    .date { grid-column: 3; margin: .6rem 0 .3rem; text-align: left; }
     ul li > div { grid-row: 2; }
-    ul li.left time { grid-column: 1; text-align: right; }
+    ul li.left .date { grid-column: 1; text-align: right; }
   }
 
   // the axis ends ON the last icon: the last segment stops behind it
