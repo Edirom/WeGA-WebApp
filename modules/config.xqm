@@ -447,7 +447,7 @@ declare function config:getDateTimeOfLastDBUpdate() as xs:dateTime? {
  : @return xs:int
 :)
 declare function config:getCurrentVcsCommit() as xs:integer? {
-    if($config:vcs-change-history-file/dictionary/@head castable as xs:int) then $config:vcs-change-history-file/dictionary/@head cast as xs:int
+    if($config:vcs-change-history-file/dictionary/@head castable as xs:integer) then $config:vcs-change-history-file/dictionary/@head cast as xs:integer
     else ()
 };
 
