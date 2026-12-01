@@ -58,41 +58,30 @@
             then $doc//tei:handNotes/tei:handNote[@scope][@xml:id]
             else ()
          "/>
-         <xsl:variable name="fallbackAuthor" as="element(tei:author)?" select="
-            if($isSource and empty($handNotes[@scope = ('sole', 'major')]))
-            then ($doc//tei:fileDesc/tei:titleStmt/tei:author)[1]
-            else ()
-         "/>
          <xsl:variable name="handTextConstitutionNodes" as="element()*" select="
             if($isSource)
             then $documentaryTextConstitutionNodes[exists(wega:responsible-hand-notes(.))]
             else ()
          "/>
-         <xsl:variable name="fallbackAuthorTextConstitutionNodes" as="element()*" select="
-            if($fallbackAuthor)
-            then $documentaryTextConstitutionNodes[wega:responsibility-keys(.) = 'author']
-            else ()
-         "/>
          <xsl:variable name="unresolvedDocumentaryTextConstitutionNodes" as="node()*"
-            select="$documentaryTextConstitutionNodes except ($handTextConstitutionNodes | $fallbackAuthorTextConstitutionNodes)"/>
+            select="$documentaryTextConstitutionNodes except $handTextConstitutionNodes"/>
          <xsl:variable name="additionalTextConstitutionNodes" as="node()*"
             select="$editorialTextConstitutionNodes | $unresolvedDocumentaryTextConstitutionNodes"/>
          <xsl:variable name="mainHandNotes" as="element(tei:handNote)*" select="$handNotes[@scope = ('sole', 'major')]"/>
          <xsl:variable name="minorHandNotes" as="element(tei:handNote)*" select="$handNotes[@scope = 'minor']"/>
-         <xsl:if test="$handNotes or $fallbackAuthor or $textConstitutionNodes or $doc//tei:notesStmt/tei:note[@type='textConst']">
+         <xsl:if test="$handNotes or $textConstitutionNodes or $doc//tei:notesStmt/tei:note[@type='textConst']">
             <xsl:element name="h3">
                <xsl:attribute name="class">media-heading</xsl:attribute>
                <xsl:value-of select="wega:getLanguageString('textConstitution', $lang)"/>
             </xsl:element>
          </xsl:if>
-         <xsl:if test="$isSource and ($mainHandNotes or $fallbackAuthor)">
+         <xsl:if test="$isSource and $mainHandNotes">
             <xsl:element name="strong">
                <xsl:value-of select="wega:getLanguageString('mainHand', $lang)"/>
             </xsl:element>
             <xsl:element name="ul">
                <xsl:attribute name="class">hands mainHand tei_list</xsl:attribute>
                <xsl:apply-templates select="$mainHandNotes" mode="apparatus"/>
-               <xsl:apply-templates select="$fallbackAuthor" mode="apparatus-hand"/>
             </xsl:element>
          </xsl:if>
          <xsl:if test="$isSource and $minorHandNotes">
@@ -222,14 +211,6 @@
       </xsl:call-template>
    </xsl:template>
 
-   <xsl:template match="tei:author" mode="apparatus-hand" priority="2">
-      <xsl:call-template name="handListItem">
-         <xsl:with-param name="ownerID" select="'author'"/>
-         <xsl:with-param name="ownerClass" select="'author'"/>
-         <xsl:with-param name="handEntries" select="$documentaryTextConstitutionNodes[wega:responsibility-keys(.) = 'author']"/>
-      </xsl:call-template>
-   </xsl:template>
-
    <xsl:template name="handListItem">
       <xsl:param name="ownerID" as="xs:string"/>
       <xsl:param name="ownerClass" as="xs:string"/>
@@ -259,14 +240,6 @@
                <xsl:element name="a">
                   <xsl:attribute name="href" select="wega:createLinkToDoc(string(@scribe), $lang)"/>
                   <xsl:attribute name="class" select="concat('preview persons ', @scribe)"/>
-                  <xsl:value-of select="normalize-space(string-join(.//text(), ' '))"/>
-               </xsl:element>
-            </xsl:when>
-            <xsl:when test="self::tei:author">
-               <xsl:variable name="authorID" as="xs:string" select="string((@key, @xml:id)[1])"/>
-               <xsl:element name="a">
-                  <xsl:attribute name="href" select="wega:createLinkToDoc($authorID, $lang)"/>
-                  <xsl:attribute name="class" select="concat('preview persons ', $authorID)"/>
                   <xsl:value-of select="normalize-space(string-join(.//text(), ' '))"/>
                </xsl:element>
             </xsl:when>
@@ -1249,8 +1222,6 @@
          then $explicitHandIDs ! concat('hand:', .)
          else if(count($mainHandNotes) = 1)
          then concat('hand:', $mainHandNotes/@xml:id)
-         else if(empty($mainHandNotes) and $doc//tei:fileDesc/tei:titleStmt/tei:author)
-         then 'author'
          else ()
       "/>
    </xsl:function>
@@ -1272,7 +1243,6 @@
 
    <xsl:function name="wega:responsible-hand-labels" as="xs:string*">
       <xsl:param name="node" as="element()"/>
-      <xsl:variable name="responsibilityKeys" as="xs:string*" select="wega:responsibility-keys($node)"/>
       <xsl:variable name="labels" as="xs:string*">
          <xsl:for-each select="wega:responsible-hand-notes($node)">
             <xsl:variable name="label" as="xs:string" select="normalize-space(string-join(.//text(), ' '))"/>
@@ -1280,13 +1250,6 @@
                <xsl:sequence select="$label"/>
             </xsl:if>
          </xsl:for-each>
-         <xsl:if test="$responsibilityKeys = 'author'">
-            <xsl:variable name="authorLabel" as="xs:string"
-               select="normalize-space(string-join(($doc//tei:fileDesc/tei:titleStmt/tei:author)[1]//text(), ' '))"/>
-            <xsl:if test="$authorLabel">
-               <xsl:sequence select="$authorLabel"/>
-            </xsl:if>
-         </xsl:if>
       </xsl:variable>
       <xsl:sequence select="$labels"/>
    </xsl:function>
