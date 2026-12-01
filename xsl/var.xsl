@@ -197,8 +197,33 @@
     -->
     <xsl:function name="wega:timeline-pill" as="xs:string">
         <xsl:param name="event" as="element(tei:event)"/>
-        <xsl:variable name="start" select="($event/@when, $event/@from)[1]"/>
-        <xsl:sequence select="if ($start) then substring($start, 1, 4) else '?'"/>
+        <xsl:param name="lang" as="xs:string"/>
+        <xsl:sequence select="wega:timeline-year(string(($event/@when, $event/@from)[1]), $lang)"/>
+    </xsl:function>
+
+    <!--
+        Return a date of an event within a timeline as xs:date, so that its parts can be read
+        independently of its form (dates BC have a leading minus sign):
+        a year or a year with month becomes its first day; the empty sequence for anything else
+    -->
+    <xsl:function name="wega:timeline-date" as="xs:date?">
+        <xsl:param name="date" as="xs:string"/>
+        <xsl:sequence select="
+            if ($date castable as xs:date) then xs:date($date)
+            else if (concat($date, '-01') castable as xs:date) then xs:date(concat($date, '-01'))
+            else if (concat($date, '-01-01') castable as xs:date) then xs:date(concat($date, '-01-01'))
+            else ()"/>
+    </xsl:function>
+
+    <!--
+        Return the year of a date of an event within a timeline as it is displayed:
+        "1994", or "700 v. Chr." / "700 BC" for a year BC; '?' if there is no valid date
+    -->
+    <xsl:function name="wega:timeline-year" as="xs:string">
+        <xsl:param name="date" as="xs:string"/>
+        <xsl:param name="lang" as="xs:string"/>
+        <xsl:variable name="year" select="year-from-date(wega:timeline-date($date))" as="xs:integer?"/>
+        <xsl:sequence select="if (empty($year)) then '?' else if ($year lt 0) then replace(wega:getLanguageString('BC', $lang), '%1', string(abs($year))) else string($year)"/>
     </xsl:function>
 
     <!--
@@ -220,9 +245,9 @@
         <xsl:param name="with-year" as="xs:boolean"/>
         <xsl:param name="lang" as="xs:string"/>
         <xsl:variable name="precision" select="wega:timeline-date-precision($date)" as="xs:integer"/>
-        <xsl:variable name="year" select="substring($date, 1, 4)"/>
-        <xsl:variable name="month" select="if ($precision ge 2) then wega:getLanguageString(concat('month', xs:integer(substring($date, 6, 2))), $lang) else ()"/>
-        <xsl:variable name="day" select="if ($precision eq 3) then string(xs:integer(substring($date, 9, 2))) else ()"/>
+        <xsl:variable name="year" select="wega:timeline-year($date, $lang)"/>
+        <xsl:variable name="month" select="if ($precision ge 2) then wega:getLanguageString(concat('month', month-from-date(wega:timeline-date($date))), $lang) else ()"/>
+        <xsl:variable name="day" select="if ($precision eq 3) then string(day-from-date(wega:timeline-date($date))) else ()"/>
         <xsl:choose>
             <xsl:when test="$precision eq 1">
                 <xsl:sequence select="$year"/>
@@ -252,6 +277,7 @@
             from="1994-03-15" to="1995"              ab 15. März bis 1995
             from="1985" to="1986"                    1985 bis 1986
         The empty sequence is returned if there is nothing to add (e.g. when="1994").
+        A year with month (1994-03) is supported here although the schema does not allow it yet.
     -->
     <xsl:function name="wega:timeline-date-detail" as="xs:string?">
         <xsl:param name="event" as="element(tei:event)"/>
@@ -260,8 +286,9 @@
         <xsl:variable name="to" select="string($event/@to)"/>
         <xsl:variable name="from-precision" select="wega:timeline-date-precision($from)" as="xs:integer"/>
         <xsl:variable name="to-precision" select="wega:timeline-date-precision($to)" as="xs:integer"/>
-        <xsl:variable name="same-year" select="substring($from, 1, 4) eq substring($to, 1, 4)" as="xs:boolean"/>
-        <xsl:variable name="same-month" select="$same-year and substring($from, 6, 2) eq substring($to, 6, 2)" as="xs:boolean"/>
+        <!-- '=' instead of 'eq': with a missing date it is false, not the empty sequence -->
+        <xsl:variable name="same-year" select="year-from-date(wega:timeline-date($from)) = year-from-date(wega:timeline-date($to))" as="xs:boolean"/>
+        <xsl:variable name="same-month" select="$same-year and month-from-date(wega:timeline-date($from)) = month-from-date(wega:timeline-date($to))" as="xs:boolean"/>
         <xsl:variable name="detail" as="xs:string?">
             <xsl:choose>
                 <!-- a single date: day and month, or the month -->
@@ -281,7 +308,7 @@
                         </xsl:when>
                         <!-- days within one month: "15.–18. März" / "March 15–18" -->
                         <xsl:when test="$from-precision eq 3 and $same-month">
-                            <xsl:variable name="from-day" select="xs:integer(substring($from, 9, 2))"/>
+                            <xsl:variable name="from-day" select="day-from-date(wega:timeline-date($from))"/>
                             <xsl:variable name="to-date" select="wega:timeline-format-date($to, false(), $lang)"/>
                             <xsl:sequence select="if ($lang eq 'de') then concat($from-day, '.–', $to-date) else concat(substring-before($to-date, ' '), ' ', $from-day, '–', substring-after($to-date, ' '))"/>
                         </xsl:when>
@@ -297,8 +324,7 @@
                     <xsl:sequence select="
                         if (exists($start) and exists($end)) then replace(replace(wega:getLanguageString('fromOnwardsUntil', $lang), '%1', $start), '%2', $end)
                         else if (exists($start)) then replace(wega:getLanguageString('fromOnwards', $lang), '%1', $start)
-                        else if (exists($end)) then replace(replace(wega:getLanguageString('fromUntil', $lang), '%1', substring($from, 1, 4)), '%2', $end)
-
+                        else if (exists($end)) then replace(replace(wega:getLanguageString('fromUntil', $lang), '%1', wega:timeline-year($from, $lang)), '%2', $end)
                         else ()"/>
                 </xsl:otherwise>
             </xsl:choose>
@@ -325,7 +351,7 @@
     <xsl:template match="tei:listEvent[@type='timeline']">
         <xsl:element name="ol">
             <xsl:attribute name="class" select="string-join(('tei', local-name(), @type), '_')"/>
-            <xsl:for-each-group select="tei:event" group-adjacent="wega:timeline-pill(.)">
+            <xsl:for-each-group select="tei:event" group-adjacent="wega:timeline-pill(., $lang)">
                 <xsl:variable name="first" select="current-group()[1]" as="element(tei:event)"/>
                 <xsl:variable name="prev" select="$first/preceding-sibling::tei:event[1]" as="element(tei:event)?"/>
                 <!--
@@ -365,7 +391,7 @@
             @type,
             'left'[wega:timeline-left(current())],
             'bend'[exists($prev)
-                and wega:timeline-pill($prev) = wega:timeline-pill(current())
+                and wega:timeline-pill($prev, $lang) = wega:timeline-pill(current(), $lang)
                 and wega:timeline-left($prev) ne wega:timeline-left(current())]
             )"/>
         <xsl:element name="li">
