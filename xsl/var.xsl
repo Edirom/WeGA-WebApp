@@ -207,7 +207,7 @@
     -->
     <xsl:function name="wega:timeline-date-precision" as="xs:integer">
         <xsl:param name="date" as="xs:string"/>
-        <xsl:sequence select="if (matches($date, '^\d{4}-\d{2}-\d{2}')) then 3 else if (matches($date, '^\d{4}-\d{2}')) then 2 else 1"/>
+        <xsl:sequence select="if ($date castable as xs:date) then 3 else if ($date castable as xs:gYearMonth) then 2 else 1"/>
     </xsl:function>
 
     <!--
