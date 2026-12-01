@@ -569,7 +569,7 @@
          </xsl:with-param>
          <xsl:with-param name="explanation">
             <xsl:choose>
-               <xsl:when test="@place=('margin', 'inline', 'above', 'below', 'mixed')">
+               <xsl:when test="@place=('margin', 'inline', 'above', 'below', 'mixed', 'overleaf', 'opposite', 'displaced')">
                   <xsl:value-of select="wega:getLanguageString(concat('add', functx:capitalize-first(@place)), $lang)"/>
                </xsl:when>
                <xsl:otherwise>
@@ -1124,7 +1124,7 @@
          <xsl:with-param name="explanation">
             <xsl:choose>
                <xsl:when test="self::tei:addSpan">
-                  <xsl:value-of select="wega:getLanguageString(if (@place = ('margin', 'inline', 'above', 'below', 'overleaf')) then concat('add', functx:capitalize-first(@place)) else 'addDefault', $lang)"/>
+                  <xsl:value-of select="wega:getLanguageString(if (@place = ('margin', 'inline', 'above', 'below', 'overleaf', 'opposite', 'displaced')) then concat('add', functx:capitalize-first(@place)) else 'addDefault', $lang)"/>
                </xsl:when>
                <xsl:when test="@rend = ('strikethrough', 'overwritten', 'erased', 'pasted_over')">
                   <xsl:value-of select="wega:getLanguageString(if (@rend = 'pasted_over') then 'delPastedOver' else concat('del', functx:capitalize-first(@rend)), $lang)"/>
