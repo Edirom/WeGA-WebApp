@@ -250,7 +250,7 @@
             from="1994-02-28" to="1994-03-03"        28. Februar – 3. März
             from="1994-12-30" to="1995-01-02"        30. Dezember 1994 – 2. Januar 1995
             from="1994-03-15" to="1995"              ab 15. März bis 1995
-            from="1985" to="1986"                    bis 1986
+            from="1985" to="1986"                    1985 bis 1986
         The empty sequence is returned if there is nothing to add (e.g. when="1994").
     -->
     <xsl:function name="wega:timeline-date-detail" as="xs:string?">
@@ -297,7 +297,8 @@
                     <xsl:sequence select="
                         if (exists($start) and exists($end)) then replace(replace(wega:getLanguageString('fromOnwardsUntil', $lang), '%1', $start), '%2', $end)
                         else if (exists($start)) then replace(wega:getLanguageString('fromOnwards', $lang), '%1', $start)
-                        else if (exists($end)) then replace(wega:getLanguageString('until', $lang), '%1', $end)
+                        else if (exists($end)) then replace(replace(wega:getLanguageString('fromUntil', $lang), '%1', substring($from, 1, 4)), '%2', $end)
+
                         else ()"/>
                 </xsl:otherwise>
             </xsl:choose>
