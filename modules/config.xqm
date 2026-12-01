@@ -446,12 +446,9 @@ declare function config:getDateTimeOfLastDBUpdate() as xs:dateTime? {
  : @author Peter Stadler
  : @return xs:int
 :)
-declare function config:getCurrentSvnRev() as xs:int? {
-    if($config:svn-change-history-file/dictionary/@head castable as xs:int) then $config:svn-change-history-file/dictionary/@head cast as xs:int
-    else ()
 declare function config:getCurrentSvnRev() as xs:integer? {
-if($config:svn-change-history-file/dictionary/@head castable as xs:integer) then $config:svn-change-history-file/dictionary/@head cast as xs:integer
-else ()
+    if($config:svn-change-history-file/dictionary/@head castable as xs:integer) then $config:svn-change-history-file/dictionary/@head cast as xs:integer
+    else ()
 };
 
 (:~
