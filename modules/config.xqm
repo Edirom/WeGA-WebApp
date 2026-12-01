@@ -578,7 +578,9 @@ declare function config:api-base($openapi-config as map(*)?) as xs:string? {
 
 (:~
  : set/update object in openapi.json description.
- : NB: You have to be logged in as admin to be able to update app preferences!
+ : This is the two-arity version and uses the default path to the openapi config as given by $config:openapi-config-path
+ : NB: Since this function writes data to the database you have to have 
+ : the proper permissions for the openapi-config file
  :
  : @param $key a sequence of keys navigating to the object; 
  :  e.g. the sequence ('foo', 'bar') will select the object 'bar' within the object 'foo'. 
@@ -589,7 +591,25 @@ declare function config:api-base($openapi-config as map(*)?) as xs:string? {
  : @return the new value if successful, the empty sequence otherwise
  :)
 declare function config:set-openapi-option($key as xs:string*, $value as item()?) as item()? {
-    let $openapi.json := fn:json-doc($config:openapi-config-path)
+    config:set-openapi-option($key, $value, $config:openapi-config-path)
+};
+
+(:~
+ : set/update object in openapi.json description.
+ : NB: Since this function writes data to the database you have to have 
+ : the proper permissions for the openapi-config file
+ :
+ : @param $key a sequence of keys navigating to the object; 
+ :  e.g. the sequence ('foo', 'bar') will select the object 'bar' within the object 'foo'. 
+ :  Non existing keys will be added, existing keys will be updated
+ : @param $value the value of the new or updated key. 
+ :  String values will be parsed as JSON, so you can pass objects or arrays via
+ :  environment variables. NB: JSON strings need to be wrapped in double quotes!  
+ : @param $openapi-config-path the database path to the  openapi config to update
+ : @return the new value if successful, the empty sequence otherwise
+ :)
+declare function config:set-openapi-option($key as xs:string*, $value as item()?, $openapi-config-path as xs:string) as item()? {
+    let $openapi.json := fn:json-doc($openapi-config-path)
     let $valueJSON := 
         try {
             typeswitch($value)
@@ -612,8 +632,8 @@ declare function config:set-openapi-option($key as xs:string*, $value as item()?
                 serialize($json, <output:serialization-parameters><output:method>json</output:method></output:serialization-parameters>)
             }
             let $update2string := $serialize-json($update)
-            let $fileName := functx:substring-after-last($config:openapi-config-path, '/')
-            let $collection := functx:substring-before-last($config:openapi-config-path, '/')
+            let $fileName := functx:substring-after-last($openapi-config-path, '/')
+            let $collection := functx:substring-before-last($openapi-config-path, '/')
             let $update := 
                 try { 
                     xmldb:store($collection, $fileName, $update2string, 'application/json'),
