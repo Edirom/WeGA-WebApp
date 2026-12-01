@@ -49,7 +49,7 @@ declare variable $config:options-file as document-node() := doc($config:options-
 declare variable $config:options as map(xs:string, xs:string*) := map:merge($config:options-file//entry ! map:entry(./string(@xml:id), str:normalize-space(.)));
 declare variable $config:data-collection-path as xs:string := config:get-option('dataCollectionPath');
 declare variable $config:vcs-change-history-file as document-node()? := 
-    if(doc-available($config:data-collection-path || '/vcsHistory.xml')) then doc($config:data-collection-path || '/vcsHistory.xml')
+    if(doc-available($config:data-collection-path || '/' || config:get-option('vcsHistoryFile'))) then doc($config:data-collection-path || '/' || config:get-option('vcsHistoryFile')))
     else if(doc-available($config:data-collection-path || '/subversionHistory.xml')) then doc($config:data-collection-path || '/subversionHistory.xml')
     else();
 declare variable $config:tmp-collection-path as xs:string := $config:app-root || '/tmp';
@@ -436,12 +436,12 @@ declare function config:eXistDbWasUpdatedAfterwards($dateTime as xs:dateTime?) a
  : @return xs:dateTime
 :)
 declare function config:getDateTimeOfLastDBUpdate() as xs:dateTime? {
-    if($config:vcs-change-history-file) then xmldb:last-modified($config:data-collection-path, 'vcsHistory.xml')
+    if($config:vcs-change-history-file) then xmldb:last-modified($config:data-collection-path, config:get-option('vcsHistoryFile'))
     else ()
 };
 
 (:~
- : Returns the current head commit of the database as given by the 'vcsHistory.xml'
+ : Returns the current head commit of the database as given by the option config 'vcsHistoryFile'
  :
  : @author Peter Stadler
  : @return xs:int
