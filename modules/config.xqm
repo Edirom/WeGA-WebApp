@@ -50,7 +50,8 @@ declare variable $config:options as map(xs:string, xs:string*) := map:merge($con
 declare variable $config:data-collection-path as xs:string := config:get-option('dataCollectionPath');
 declare variable $config:vcs-change-history-file as document-node()? := 
     if(doc-available($config:data-collection-path || '/vcsHistory.xml')) then doc($config:data-collection-path || '/vcsHistory.xml')
-    else ($config:data-collection-path || '/subversionHistory.xml');
+    else if(doc-available($config:data-collection-path || '/subversionHistory.xml')) then doc($config:data-collection-path || '/subversionHistory.xml')
+    else();
 declare variable $config:tmp-collection-path as xs:string := $config:app-root || '/tmp';
 declare variable $config:xsl-collection-path as xs:string := $config:app-root || '/xsl';
 declare variable $config:smufl-decl-file-path as xs:string := $config:catalogues-collection-path || '/charDecl.xml';
