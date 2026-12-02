@@ -1264,7 +1264,7 @@ declare %private function wdt:preview-icon-map($overwrites as map(*)) as map(*) 
         map {
               'caption': 'No preview image available',
               'linkTarget': (),
-              'source': 'WeGA',
+              'source': 'Carl-Maria-von-Weber-Gesamtausgabe',
               'url': function($size){''},
               'mimeType': 'image/png'
         }
