@@ -490,43 +490,12 @@ declare
 };
 
 declare %private function img:get-generic-portrait($model as map(*), $lang as xs:string) as map(*) {
-    let $sex := 
-        if(config:is-org($model('docID'))) then 'org'
-        else if(config:is-place($model('docID'))) then 'place'
-        else if($model('doc')//mei:term/data(@class) = 'http://d-nb.info/standards/elementset/gnd#MusicalWork') then 'musicalWork'
-        else if(config:is-work($model('docID')) and not($model('doc')//mei:term/data(@class) = 'http://d-nb.info/standards/elementset/gnd#MusicalWork')) then 'otherWork'
-        else $model('doc')//tei:sex/text()
-    let $caption :=
-        if(config:is-person($model('docID')))
-        then 'no portrait available'
-        else ()
+    let $docType := config:get-doctype-by-id($model?docID)
+    let $wdtObj := wdt:lookup($docType, $model?doc)
+(:    let $log := util:log-system-out("docType: " || $docType):)
+(:    let $log := util:log-system-out("docID: " || $model?docID):)
     return
-        map {
-            'caption' : $caption,
-            'linkTarget' : (),
-            'source' : 'Carl-Maria-von-Weber-Gesamtausgabe',
-            'url' : function($size) {
-                switch($size)
-                case 'thumb' case 'small' return 
-                    switch($sex)
-                    case 'f' return config:link-to-current-app('resources/img/icons/icon_person_frau.png')
-                    case 'm' return config:link-to-current-app('resources/img/icons/icon_person_mann.png')
-                    case 'org' return config:link-to-current-app('resources/img/icons/icon_orgs.png')
-                    case 'place' return config:link-to-current-app('resources/img/icons/icon_places.png')
-                    case 'musicalWork' return config:link-to-current-app('resources/img/icons/icon_musicalWorks.png')
-                    case 'otherWork' return config:link-to-current-app('resources/img/icons/icon_works.png')
-                    default return config:link-to-current-app('resources/img/icons/icon_persons.png')
-                default return 
-                    switch($sex)
-                    case 'f' return config:link-to-current-app('resources/img/icons/icon_person_frau_gross.png')
-                    case 'm' return config:link-to-current-app('resources/img/icons/icon_person_mann_gross.png')
-                    case 'org' return config:link-to-current-app('resources/img/icons/icon_orgs_gross.png')
-                    case 'place' return config:link-to-current-app('resources/img/icons/icon_places_gross.png')
-                    case 'musicalWork' return config:link-to-current-app('resources/img/icons/icon_musicalWorks_gross.png')
-                    case 'otherWork' return config:link-to-current-app('resources/img/icons/icon_works_gross.png')
-                    default return config:link-to-current-app('resources/img/icons/icon_person_unbekannt_gross.png')
-            }
-        }
+        $wdtObj?preview-icon
 };
 
 (:~
