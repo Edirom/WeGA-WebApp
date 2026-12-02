@@ -138,14 +138,14 @@ declare function wdt:persons($item as item()*) as map(*) {
                     'url':
                         function($size as xs:string?) {
                             let $sex := wdt:get-root-element($item)//tei:sex => str:normalize-space()
-                            let $urlBase :=
-                                if($sex = 'm') then 'resources/img/icons/icon_person_mann'
-                                else if($sex = 'f') then 'resources/img/icons/icon_person_frau'
-                                else 'resources/img/icons/icon_person_unbekannt_gross'
                             return
                                 switch($size)
-                                case 'thumb' case 'small' return config:link-to-current-app($urlBase || '.png')
-                                default return config:link-to-current-app($urlBase || '_gross.png')
+                                case 'thumb' case 'small' return config:link-to-current-app(
+                                    if($sex = ('m','f')) then $urlBase || '.png' else 'resources/img/icons/icon_persons.png'
+                                )
+                                default return config:link-to-current-app(
+                                    if($sex = ('m','f')) then $urlBase || '_gross.png' else 'resources/img/icons/icon_person_unbekannt_gross.png'
+                                )
                         }
                 }
             )
