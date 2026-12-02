@@ -131,22 +131,24 @@ declare function wdt:persons($item as item()*) as map(*) {
         'memberOf' : ('sitemap', 'unary-docTypes'),
         'search' : (),
         'preview-icon' :
-            let $sex := $item/root()//tei:sex => str:normalize-space()
-            let $urlBase := 
-                if($sex = 'm') then 'resources/img/icons/icon_person_mann'
-                else if($sex = 'f') then 'resources/img/icons/icon_person_frau'
-                else 'resources/img/icons/icon_person_unbekannt_gross'
-            return
-                wdt:preview-icon-map(
-                    map {
-                        'url':
-                            function($size as xs:string?) {
+            (: NB: the document is only inspected when the url-function is called
+                because $item can be a large collection or a mere ID string :)
+            wdt:preview-icon-map(
+                map {
+                    'url':
+                        function($size as xs:string?) {
+                            let $sex := wdt:get-root-element($item)//tei:sex => str:normalize-space()
+                            let $urlBase :=
+                                if($sex = 'm') then 'resources/img/icons/icon_person_mann'
+                                else if($sex = 'f') then 'resources/img/icons/icon_person_frau'
+                                else 'resources/img/icons/icon_person_unbekannt_gross'
+                            return
                                 switch($size)
                                 case 'thumb' case 'small' return config:link-to-current-app($urlBase || '.png')
                                 default return config:link-to-current-app($urlBase || '_gross.png')
-                            }
-                    }
-                )
+                        }
+                }
+            )
     }
 };
 
@@ -426,21 +428,23 @@ declare function wdt:works($item as item()*) as map(*) {
             $item[mei:mei]//mei:title[ft:query(., $query)]
         },
         'preview-icon' :
-            let $baseURL := 
-                if($item/root()//mei:term/data(@class) = 'http://d-nb.info/standards/elementset/gnd#MusicalWork')
-                then 'resources/img/icons/icon_musicalWorks'
-                else 'resources/img/icons/icon_works'
-            return
-                wdt:preview-icon-map(
-                    map {
-                        'url':
-                            function($size as xs:string?) {
+            (: NB: the document is only inspected when the url-function is called
+                because $item can be a large collection or a mere ID string :)
+            wdt:preview-icon-map(
+                map {
+                    'url':
+                        function($size as xs:string?) {
+                            let $baseURL :=
+                                if(wdt:get-root-element($item)//mei:term/data(@class) = 'http://d-nb.info/standards/elementset/gnd#MusicalWork')
+                                then 'resources/img/icons/icon_musicalWorks'
+                                else 'resources/img/icons/icon_works'
+                            return
                                 switch($size)
                                 case 'thumb' case 'small' return config:link-to-current-app($baseURL || '.png')
                                 default return config:link-to-current-app($baseURL || '_gross.png')
-                            }
-                    }
-                )
+                        }
+                }
+            )
     }
 };
 
