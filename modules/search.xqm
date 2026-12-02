@@ -86,8 +86,8 @@ declare
     %templates:wrap
     %templates:default("page", "1")
     function search:result-page($node as node(), $model as map(*), $page as xs:string) as map(*) {
-        let $page := if($page castable as xs:int) then xs:int($page) else 1
-        let $entries-per-page := xs:int(config:entries-per-page())
+        let $page := if($page castable as xs:integer) then xs:integer($page) else 1
+        let $entries-per-page := xs:integer(config:entries-per-page())
         let $subseq := subsequence($model('search-results'), ($page - 1) * $entries-per-page + 1, $entries-per-page)
         let $docs := search:normalize-result-entries($subseq)
         let $result-page-hits-per-entry := map:merge(
@@ -138,8 +138,8 @@ declare
     %templates:default("maxLines", "6")
     function search:kwic($node as node(), $model as map(*), $maxLines as xs:string) as element(xhtml:p)* {
         let $max := 
-            if($maxLines castable as xs:int) 
-            then $maxLines cast as xs:int 
+            if($maxLines castable as xs:integer)
+            then $maxLines cast as xs:integer
             else 6
         return
         if(exists($model('result-page-hits-per-entry'))) then 

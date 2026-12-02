@@ -17,7 +17,6 @@ declare namespace request="http://exist-db.org/xquery/request";
 declare namespace session="http://exist-db.org/xquery/session";
 declare namespace util="http://exist-db.org/xquery/util";
 
-import module namespace json="http://www.json.org";
 import module namespace functx="http://www.functx.com";
 import module namespace wdt="http://xquery.weber-gesamtausgabe.de/modules/wdt" at "wdt.xqm";
 import module namespace str="http://xquery.weber-gesamtausgabe.de/modules/str" at "xmldb:exist:///db/apps/WeGA-WebApp-lib/xquery/str.xqm";
@@ -73,6 +72,8 @@ declare variable $config:default-date-picture-string := function($lang as xs:str
     else if ($lang = 'en') then '[MNn] [D], [Y]'
     else ()
 };
+
+declare variable $config:INVALID_JSON_STRING := QName("http://xquery.weber-gesamtausgabe.de/modules/config", "JsonImportError");
 
 (:~
  : get and set language variable
@@ -445,8 +446,8 @@ declare function config:getDateTimeOfLastDBUpdate() as xs:dateTime? {
  : @author Peter Stadler
  : @return xs:int
 :)
-declare function config:getCurrentSvnRev() as xs:int? {
-    if($config:svn-change-history-file/dictionary/@head castable as xs:int) then $config:svn-change-history-file/dictionary/@head cast as xs:int
+declare function config:getCurrentSvnRev() as xs:integer? {
+    if($config:svn-change-history-file/dictionary/@head castable as xs:integer) then $config:svn-change-history-file/dictionary/@head cast as xs:integer
     else ()
 };
 
@@ -495,12 +496,12 @@ declare function config:get-xsl-params($params as map(*)?) as element(parameters
  : This dedicated function is needed to update the "limit" preference which is not
  : POSTed to the API by the frontend but set via GET parameter.
  :)
-declare function config:entries-per-page() as xs:int {
+declare function config:entries-per-page() as xs:integer {
     let $urlParam := if(request:exists()) then request:get-parameter('limit', ()) else ()
     return
-        if($urlParam castable as xs:int and xs:int($urlParam) = (10,25,50))
-        then config:set-preferences(map { 'limit': xs:int($urlParam) })?limit
-        else config:get-preferences()?limit
+        if($urlParam castable as xs:integer and xs:integer($urlParam) = (10,25,50))
+        then config:set-preferences(map { 'limit': xs:integer($urlParam) })?limit => xs:integer()
+        else config:get-preferences()?limit => xs:integer()
 };
 
 (:~
@@ -577,7 +578,9 @@ declare function config:api-base($openapi-config as map(*)?) as xs:string? {
 
 (:~
  : set/update object in openapi.json description.
- : NB: You have to be logged in as admin to be able to update app preferences!
+ : This is the two-arity version and uses the default path to the openapi config as given by $config:openapi-config-path
+ : NB: Since this function writes data to the database you have to have 
+ : the proper permissions for the openapi-config file
  :
  : @param $key a sequence of keys navigating to the object; 
  :  e.g. the sequence ('foo', 'bar') will select the object 'bar' within the object 'foo'. 
@@ -588,32 +591,58 @@ declare function config:api-base($openapi-config as map(*)?) as xs:string? {
  : @return the new value if successful, the empty sequence otherwise
  :)
 declare function config:set-openapi-option($key as xs:string*, $value as item()?) as item()? {
-    let $openapi.json := fn:json-doc($config:openapi-config-path)
+    config:set-openapi-option($key, $value, $config:openapi-config-path)
+};
+
+(:~
+ : set/update object in openapi.json description.
+ : NB: Since this function writes data to the database you have to have 
+ : the proper permissions for the openapi-config file
+ :
+ : @param $key a sequence of keys navigating to the object; 
+ :  e.g. the sequence ('foo', 'bar') will select the object 'bar' within the object 'foo'. 
+ :  Non existing keys will be added, existing keys will be updated
+ : @param $value the value of the new or updated key. 
+ :  String values will be parsed as JSON, so you can pass objects or arrays via
+ :  environment variables. NB: JSON strings need to be wrapped in double quotes!  
+ : @param $openapi-config-path the database path to the  openapi config to update
+ : @return the new value if successful, the empty sequence otherwise
+ :)
+declare function config:set-openapi-option($key as xs:string*, $value as item()?, $openapi-config-path as xs:string) as item()? {
+    let $openapi.json := fn:json-doc($openapi-config-path)
     let $valueJSON := 
-        typeswitch($value)
-        case xs:string return
-            try { parse-json($value) }
-            catch * { $value } (: parse-json() fails for simple string values  :)
-        case node() return parse-json(json:xml-to-json($value)) (: the output of json:xml-to-json() seems to be a string, not a map object :)
-        case array(*) return $value
-        case map(*) return $value
-        default return config:log('warn', 'config:set-openapi-option(): failed to convert value of ' || string-join($key, '.') || ' to a JSON object.')
-    let $update := config:map-put-recursive($openapi.json, $key, $valueJSON)
-    let $serialize-json := function($json as item()) as xs:string {
-        serialize($json, <output:serialization-parameters><output:method>json</output:method></output:serialization-parameters>)
-    }
-    let $update2string := $serialize-json($update)
-    let $fileName := functx:substring-after-last($config:openapi-config-path, '/')
-    let $collection := functx:substring-before-last($config:openapi-config-path, '/')
-    let $update := 
-        try { 
-            xmldb:store($collection, $fileName, $update2string, 'application/json'),
-            config:log('debug', 'set openapi option "' || string-join($key, '.') || '" to "' || $serialize-json($valueJSON) || '"')
+        try {
+            typeswitch($value)
+            case xs:string return
+                try { parse-json($value) }
+                catch * { $value } (: parse-json() fails for simple string values  :)
+            case node() return parse-json(xml-to-json($value))
+            case array(*) return $value
+            case map(*) return $value
+            case empty-sequence() return ()
+            default return $config:INVALID_JSON_STRING
         }
-        catch * { config:log('error', 'config:set-openapi-option(): failed to set openapi option "' || string-join($key, '.') || '" to "' || $serialize-json($valueJSON) || '" -- Error was ' || string-join(($err:code, $err:description), ' ;; ')) }
+        catch * { $config:INVALID_JSON_STRING }
     return
-        if($update) then $valueJSON
-        else ()
+        if($valueJSON instance of xs:QName)
+        then config:log('warn', 'config:set-openapi-option(): failed to convert value of ' || string-join($key, '.') || ' to a JSON object.')
+        else
+            let $update := config:map-put-recursive($openapi.json, $key, $valueJSON)
+            let $serialize-json := function($json as item()?) as xs:string {
+                serialize($json, <output:serialization-parameters><output:method>json</output:method></output:serialization-parameters>)
+            }
+            let $update2string := $serialize-json($update)
+            let $fileName := functx:substring-after-last($openapi-config-path, '/')
+            let $collection := functx:substring-before-last($openapi-config-path, '/')
+            let $update := 
+                try { 
+                    xmldb:store($collection, $fileName, $update2string, 'application/json'),
+                    config:log('debug', 'set openapi option "' || string-join($key, '.') || '" to "' || $serialize-json($valueJSON) || '"')
+                }
+                catch * { config:log('error', 'config:set-openapi-option(): failed to set openapi option "' || string-join($key, '.') || '" to "' || $serialize-json($valueJSON) || '" -- Error was ' || string-join(($err:code, $err:description), ' ;; ')) }
+            return
+                if($update) then $valueJSON
+                else ()
 };
 
 (:~

@@ -49,7 +49,7 @@ declare
 (:                let $log := util:log-system-out($i):)
                 let $display-term := facets:display-term($facet, $i, $lang)
                 let $freq := 
-                    if ($selectedObjs?*[?value = encode-for-uri($i)]?frequency castable as xs:int) 
+                    if ($selectedObjs?*[?value = encode-for-uri($i)]?frequency castable as xs:integer)
                     then $selectedObjs?*[?value = encode-for-uri($i)]?frequency
                     else 0
                     order by $display-term collation "?lang=de;strength=primary"
@@ -99,7 +99,7 @@ declare %private function facets:facsimile($collection as node()*, $facet as xs:
  :)
 declare %private function facets:createFacets($nodes as node()*, $facet as xs:string, $max as xs:integer, $lang as xs:string) as array(*) {
     let $facets := query:get-facets($nodes, $facet)
-    let $callback := function($term as xs:string, $data as xs:int+) {
+    let $callback := function($term as xs:string, $data as xs:integer+) {
         let $label := facets:display-term($facet, $term, $lang) 
         return
         map {

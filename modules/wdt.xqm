@@ -361,10 +361,10 @@ declare function wdt:works($item as item()*) as map(*) {
         },
         'init-sortIndex' : function() as item()* {
             sort:create-index-callback('works', wdt:works(())('init-collection')(), function($node) { 
-                functx:pad-integer-to-length(($node//mei:seriesStmt/mei:title[@level])[1]/xs:int(@n), 4) || 
+                functx:pad-integer-to-length(($node//mei:seriesStmt/mei:title[@level])[1]/xs:integer(@n), 4) ||
                 $node//mei:altId[@type = 'WeV']/string(@subtype) || 
-                (if($node//mei:altId[@type = 'WeV']/@n castable as xs:int) then
-                    functx:pad-integer-to-length($node//mei:altId[@type = 'WeV']/xs:int(@n), 4) 
+                (if($node//mei:altId[@type = 'WeV']/@n castable as xs:integer) then
+                    functx:pad-integer-to-length($node//mei:altId[@type = 'WeV']/xs:integer(@n), 4)
                 else '9999') ||
                 $node//mei:altId[@type = 'WeV']/string() || 
                 ($node//mei:title)[1]
