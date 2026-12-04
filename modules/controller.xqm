@@ -366,7 +366,7 @@ declare %private function controller:dispatch-editorialGuidelines-text-specs($ex
  : @param   $exist-vars an object with the standard runtime variables which are necessary for the templating module;
  :          for all non-html serializations you'll only need the 'error-message' property
  :)
-declare function controller:error($exist-vars as map(*), $errorCode as xs:int) {
+declare function controller:error($exist-vars as map(*), $errorCode as xs:integer) {
     response:set-status-code($errorCode),
     switch($exist-vars?media-type)
     case 'jsonld' return controller:error-jsonld($exist-vars?error-message)
