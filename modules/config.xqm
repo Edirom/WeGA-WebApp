@@ -53,8 +53,8 @@ declare variable $config:vcs-change-history-file as document-node()? :=
     else if(doc-available($config:data-collection-path || '/subversionHistory.xml'))
     then (
         doc($config:data-collection-path || '/subversionHistory.xml'),
-        config:log('warn', 'Legacy subversionHistory.xml found. Please add an entry `vcsHistoryFile` to the options.xml.')
-        )
+        util:log-system-out('Legacy subversionHistory.xml found. Please add an entry `vcsHistoryFile` to the options.xml.')
+    )
     else();
 declare variable $config:tmp-collection-path as xs:string := $config:app-root || '/tmp';
 declare variable $config:xsl-collection-path as xs:string := $config:app-root || '/xsl';
@@ -440,7 +440,14 @@ declare function config:eXistDbWasUpdatedAfterwards($dateTime as xs:dateTime?) a
  : @return xs:dateTime
 :)
 declare function config:getDateTimeOfLastDBUpdate() as xs:dateTime? {
-    if($config:vcs-change-history-file) then xmldb:last-modified($config:data-collection-path, config:get-option('vcsHistoryFile'))
+    if($config:vcs-change-history-file) then (
+        let $document-uri := document-uri($config:vcs-change-history-file)
+        let $document-uri-tokens := tokenize($document-uri, '/')
+        let $collection := subsequence($document-uri-tokens, count($document-uri-tokens) - 1) => str:join-path-elements()
+        let $resource := $document-uri-tokens[last()]
+        return
+            xmldb:last-modified($collection, $resource)
+    )
     else ()
 };
 

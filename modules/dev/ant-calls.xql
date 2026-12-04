@@ -70,8 +70,8 @@ let $docType := request:get-parameter('docType', 'biblio')
 
 return 
     switch($func)
-    case 'getCurrentVcsCommit' return config:getCurrentVcsCommit()
-    case 'patch-vcs-history' return local:patch-vcs-history($data)
+    case 'getCurrentVcsCommit' case 'getCurrentSvnRev' return config:getCurrentVcsCommit()
+    case 'patch-vcs-history' case 'patch-subversion-history' return local:patch-vcs-history($data)
     case 'delete-resources' return local:delete-resources($data)
     case 'reindex' return local:reindex($docType)
     default return error(QName('wega','error'), 'no function parameter given or wrong function name')
