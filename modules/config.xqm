@@ -49,7 +49,7 @@ declare variable $config:options-file as document-node() := doc($config:options-
 declare variable $config:options as map(xs:string, xs:string*) := map:merge($config:options-file//entry ! map:entry(./string(@xml:id), str:normalize-space(.)));
 declare variable $config:data-collection-path as xs:string := config:get-option('dataCollectionPath');
 declare variable $config:vcs-change-history-file as document-node()? := 
-    if(doc-available($config:data-collection-path || '/' || config:get-option('vcsHistoryFile'))) then doc($config:data-collection-path || '/' || config:get-option('vcsHistoryFile')))
+    if(doc-available(str:join-path-elements(($config:data-collection-path, config:get-option('vcsHistoryFile'))))) then doc(str:join-path-elements(($config:data-collection-path, config:get-option('vcsHistoryFile'))))
     else if(doc-available($config:data-collection-path || '/subversionHistory.xml'))
     then (
         doc($config:data-collection-path || '/subversionHistory.xml'),
