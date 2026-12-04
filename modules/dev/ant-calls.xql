@@ -14,22 +14,22 @@ import module namespace str="http://xquery.weber-gesamtausgabe.de/modules/str" a
 
 declare variable $local:wega-docTypes as xs:string+ := for $func in wdt:members('unary-docTypes') return $func(())('name') (: = all supported docTypes :);
 
-declare function local:patch-subversion-history($patch as document-node()) {
+declare function local:patch-vcs-history($patch as document-node()) {
     if($patch/dictionary/@head castable as xs:integer) then (
-        update value $config:svn-change-history-file/dictionary/@head with $patch/dictionary/data(@head),
-        update value $config:svn-change-history-file/dictionary/@dateTime with $patch/dictionary/data(@dateTime),
+        update value $config:vcs-change-history-file/dictionary/@head with $patch/dictionary/data(@head),
+        update value $config:vcs-change-history-file/dictionary/@dateTime with $patch/dictionary/data(@dateTime),
         for $entry in $patch//entry
         let $id := $entry/data(@xml:id)
-        let $old := $config:svn-change-history-file//id($id)
+        let $old := $config:vcs-change-history-file//id($id)
         return 
             if($old) then update replace $old with $entry
-            else update insert $entry into $config:svn-change-history-file/dictionary
+            else update insert $entry into $config:vcs-change-history-file/dictionary
         )
     else ()
 };
 
 declare function local:delete-resources($data as xs:string) {
-    (: <!-- Be warned: Deletions are not removed from the subversionHistory! --> :)
+    (: <!-- Be warned: Deletions are not removed from the Version Control System History! --> :)
     for $path in tokenize(normalize-space(util:binary-to-string($data)), '\s+')
     let $fullPathResource:= local:get-resource-path($path)
     let $fullPathCollection := local:get-collection-path($path)
@@ -65,13 +65,13 @@ declare function local:reindex($docType as xs:string) as xs:boolean {
 };
 
 let $data := request:get-data()
-let $func := request:get-parameter('func', 'getCurrentSvnRev')
+let $func := request:get-parameter('func', 'getCurrentVcsCommit')
 let $docType := request:get-parameter('docType', 'biblio')
 
 return 
     switch($func)
-    case 'getCurrentSvnRev' return config:getCurrentSvnRev()
-    case 'patch-subversion-history' return local:patch-subversion-history($data)
+    case 'getCurrentVcsCommit' case 'getCurrentSvnRev' return config:getCurrentVcsCommit()
+    case 'patch-vcs-history' case 'patch-subversion-history' return local:patch-vcs-history($data)
     case 'delete-resources' return local:delete-resources($data)
     case 'reindex' return local:reindex($docType)
     default return error(QName('wega','error'), 'no function parameter given or wrong function name')
