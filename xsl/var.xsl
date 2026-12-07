@@ -422,6 +422,7 @@
                 <xsl:element name="strong">
                     <xsl:apply-templates select="tei:label/node()"/>
                 </xsl:element>
+                <xsl:apply-templates select="tei:figure"/>
                 <xsl:for-each select="tei:desc[not(@type='date')]">
                     <xsl:element name="p">
                         <xsl:apply-templates/>
