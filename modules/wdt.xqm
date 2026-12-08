@@ -135,6 +135,7 @@ declare function wdt:persons($item as item()*) as map(*) {
                 because $item can be a large collection or a mere ID string :)
             wdt:preview-icon-map(
                 map {
+                    'caption': 'no portrait available',
                     'url':
                         function($size as xs:string?) {
                             let $sex := wdt:get-root-element($item)//tei:sex => str:normalize-space()
@@ -1266,10 +1267,10 @@ declare function wdt:lookup($name as xs:string, $item as item()*) as map(*) {
 declare %private function wdt:preview-icon-map($overwrites as map(*)) as map(*) {
     let $defaults := 
         map {
-              'caption': 'No preview image available',
+              'caption': (),
               'linkTarget': (),
               'source': 'Carl-Maria-von-Weber-Gesamtausgabe',
-              'url': function($size){''},
+              'url': function($size){()},
               'mimeType': 'image/png'
         }
     return
