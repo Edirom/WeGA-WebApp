@@ -5,6 +5,13 @@
  */
 class WegaPreviewIcon extends HTMLElement {
     connectedCallback() {
+        if (!this.hasChildNodes()) {
+            const spinner = document.createElement('i');
+            spinner.className = 'fa fa-spinner fa-spin fa-2x';
+            spinner.setAttribute('aria-hidden', 'true');
+            this.appendChild(spinner);
+        }
+
         if ('IntersectionObserver' in window) {
             this.observer = new IntersectionObserver((entries) => {
                 if (entries.some((entry) => entry.isIntersecting)) {
