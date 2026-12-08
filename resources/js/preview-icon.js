@@ -5,9 +5,16 @@
  */
 class WegaPreviewIcon extends HTMLElement {
     connectedCallback() {
+        this.updateLinkSemantics();
+        if (!this.eventsBound) {
+            this.addEventListener('click', this.handleClick);
+            this.addEventListener('auxclick', this.handleAuxClick);
+            this.addEventListener('keydown', this.handleKeydown);
+            this.eventsBound = true;
+        }
         if (!this.hasChildNodes()) {
             const spinner = document.createElement('i');
-            spinner.className = 'fa fa-spinner fa-spin fa-2x';
+            spinner.className = 'fa fa-spinner fa-spin fa-2x spinner';
             spinner.setAttribute('aria-hidden', 'true');
             this.appendChild(spinner);
         }
@@ -29,6 +36,55 @@ class WegaPreviewIcon extends HTMLElement {
         this.observer?.disconnect();
     }
 
+    attributeChangedCallback(name, oldValue, newValue) {
+        if (name === 'href' && oldValue !== newValue) this.updateLinkSemantics();
+    }
+
+    updateLinkSemantics() {
+        if (this.hasAttribute('href')) {
+            this.setAttribute('role', 'link');
+            if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
+        } else {
+            this.removeAttribute('role');
+            this.removeAttribute('tabindex');
+        }
+    }
+
+    handleClick = (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.shiftKey || event.altKey) return;
+        const href = this.getAttribute('href');
+        if (!href) return;
+
+        if (event.metaKey || event.ctrlKey) {
+            window.open(href, '_blank');
+            return;
+        }
+        event.preventDefault();
+        window.location.assign(href);
+    };
+
+    handleAuxClick = (event) => {
+        if (event.button !== 1) return;
+        const href = this.getAttribute('href');
+        if (!href) return;
+
+        event.preventDefault();
+        window.open(href, '_blank');
+    };
+
+    handleKeydown = (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const href = this.getAttribute('href');
+        if (!href) return;
+
+        event.preventDefault();
+        window.location.assign(href);
+    };
+
+    static get observedAttributes() {
+        return ['href'];
+    }
+
     async load() {
         if (this.loading || this.loaded) return;
         this.loading = true;
@@ -43,9 +99,9 @@ class WegaPreviewIcon extends HTMLElement {
         } catch (error) {
             console.error('Unable to load preview icon:', error);
             const fallback = document.createElement('i');
-            fallback.className = 'fa fa-image preview-icon-error';
+            fallback.className = 'fa fa-image preview-icon-error spinner';
             fallback.setAttribute('aria-hidden', 'true');
-            this.replaceWith(fallback);
+            this.replaceChildren(fallback);
         } finally {
             this.loading = false;
         }
@@ -57,21 +113,20 @@ class WegaPreviewIcon extends HTMLElement {
             const response = await fetch(url);
             if (!response.ok) throw new Error(`Icon request failed (${response.status})`);
             const source = await response.text();
-            this.replaceWith(this.createSvg(source));
+            this.replaceChildren(this.createSvg(source));
         } else {
             const image = document.createElement('img');
             image.className = this.getAttribute('data-image-class') || 'img-fluid';
             image.alt = this.getAttribute('alt') || 'preview-icon';
             image.src = url;
-            this.replaceWith(image);
+            this.replaceChildren(image);
         }
     }
 
     async loadPortrait() {
-        const link = this.closest('a');
-        const href = link?.getAttribute('href');
+        const href = this.getAttribute('href');
         if (!href || !/\.html$/.test(new URL(href, document.baseURI).pathname)) {
-            throw new Error('Portrait preview link does not target an HTML document');
+            throw new Error('Portrait preview element does not target an HTML document');
         }
 
         const portraitUrl = new URL(href, document.baseURI);
@@ -84,7 +139,7 @@ class WegaPreviewIcon extends HTMLElement {
         const image = documentFragment.querySelector('img');
         if (!image) throw new Error('Portrait response did not contain an image');
 
-        this.replaceWith(document.importNode(image, true));
+        this.replaceChildren(document.importNode(image, true));
     }
 
     createSvg(source) {
