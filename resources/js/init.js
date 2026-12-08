@@ -4,6 +4,7 @@ import moment from "moment";
 import hljs from 'highlight.js/lib/core';
 import xml from 'highlight.js/lib/languages/xml';
 import { obfuscateEmail, initHoveredSrcSwap } from "./wega-common.js";
+import "./preview-icon.js";
 hljs.registerLanguage('xml', xml);
 
 /* Adjust font size of h1 headings */
@@ -181,14 +182,6 @@ $.fn.rangeSlider = function ()
     });
 };
 
-/* Load portraits via AJAX */
-$.fn.loadPortrait = function () {
-    $(this).each( function(a, b) {
-        const url = $(b).children('a').attr('href').replace('.html', '/portrait.html');
-        $(b).children('a').load(url + " img");
-    })
-};
-
 function getRequestParams() {
     const searchParams = new URLSearchParams(window.location.search),
         lang = getLanguage(),
@@ -361,12 +354,6 @@ function removeFilter(html, trigger) {
     $('.col-md-9', html).removeClass('col-md-9 col-md-pull-3');
     
     /* 
-     * Load portraits via AJAX
-     * NB: Needed when called via data-tab-callback attribute
-     */
-    $('.searchResults .portrait', html).loadPortrait();
-    
-    /* 
      * Listen for click events on pagination
      * NB: Needed when called via data-tab-callback attribute
      * trigger is the clicked nav-tab (e.g. "backlinks")  
@@ -496,7 +483,6 @@ $.fn.preview_popover = function() {
                 popover_node.popover('show');
             }
             
-            $('.portrait', container).loadPortrait(); // AJAX load person portraits*/
         }
     });
 };
@@ -1029,8 +1015,6 @@ function ajaxCall(container,url,callback) {
                 callback($(container).children(), '', container);
             }
             
-            /* Load portraits via AJAX */
-            $('.searchResults .portrait').loadPortrait();
             $("#datePicker").initDatepicker();
         }
     });
@@ -1089,9 +1073,6 @@ $('#facsimile-tab').on('click', function() {
        )
    })
 });
-
-/* Load portraits via AJAX on index pages */
-$('.searchResults .portrait').loadPortrait();
 
 /* Put focus on text inputs */
 $('.query-input').focus();
