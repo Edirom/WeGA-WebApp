@@ -44,9 +44,11 @@ class WegaPreviewIcon extends HTMLElement {
         if (this.hasAttribute('href')) {
             this.setAttribute('role', 'link');
             if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
+            this.classList.add('preview-icon-link');
         } else {
             this.removeAttribute('role');
             this.removeAttribute('tabindex');
+            this.classList.remove('preview-icon-link');
         }
     }
 
