@@ -31,8 +31,8 @@ declare variable $sitemap:databaseEntries := for $func in wdt:members('sitemap')
 
 declare function sitemap:getUrlList($type as xs:string, $lang as xs:string) as element(url)* {
     for $x in core:getOrCreateColl($type, 'indices', true())
-    (: In rare cases (when a file was deleted from a wrong folder and a file with the same name exists) there are two svn entries :)
-    let $lastmod := max($config:svn-change-history-file//id($x/*/@xml:id)/string(@dateTime))
+    (: In rare cases (when a file was deleted from a wrong folder and a file with the same name exists) there are two vcs entries :)
+    let $lastmod := max($config:vcs-change-history-file//id($x/*/@xml:id)/string(@dateTime))
     let $loc := $sitemap:host || controller:create-url-for-doc($x, $lang)
     return 
         <url xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{

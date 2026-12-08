@@ -55,16 +55,16 @@ declare
  : Get latest ANT log file
  :
  : @author Peter Stadler 
- : @return map with entries 'rev' and 'success'
+ : @return map with entries 'commit' and 'success'
  :)
 declare 
     %templates:wrap
     function dev-app:ant-log($node as node(), $model as map(*)) as map(*) {
-        let $rev := config:getCurrentSvnRev()
+        let $commit := config:getCurrentVcsCommit()
         return
-            if($rev) then 
+            if($commit) then 
                 map {
-                    'ant-log-rev' : $rev,
+                    'ant-log-commit' : $commit,
                     'ant-log-success' : true(),
                     'ant-log-url' : 'https://ci.edirom.de/job/WeGA-update-development/'
                 }
