@@ -92,11 +92,12 @@
         <!--
             Record failing batches to a file instead of failing immediately (fail-at-end, cf. issue #787).
             NB: properties set inside antcall don't propagate to the caller, hence the file-based approach.
+            Each docType writes to its own temp file to avoid race conditions in parallel execution.
         -->
         <condition property="diff.failed">
             <length string="${diff.grep.out}" trim="true" when="greater" length="0"/>
         </condition>
-        <echo xmlns:if="ant:if" if:set="diff.failed" file="${tmp.dir}/regression-failures.txt" append="true">== ${docType} ==${line.separator}${diff.grep.out}${line.separator}</echo>
+        <echo xmlns:if="ant:if"  if:set="diff.failed" file="${tmp.dir}/regression-failures-${docType}.txt" append="true">== ${docType} ==${line.separator}${diff.grep.out}${line.separator}</echo>
     </target>
 
     <target name="check-regression-failures">
@@ -104,11 +105,21 @@
             Fail the build if any regressiontest batch recorded mismatches.
             Called by the `test` target *after* all batches have been run
             so every docType gets checked regardless of earlier failures.
+            Merges per-docType failure files to avoid race conditions from parallel writes.
         </description>
+        <!-- Merge all per-docType failure files into a single summary -->
+        <concat destfile="${tmp.dir}/regression-failures.txt" force="yes">
+            <fileset dir="${tmp.dir}" includes="regression-failures-*.txt"/>
+        </concat>
         <available property="regressions.present" file="${tmp.dir}/regression-failures.txt"/>
-        <loadfile property="regression.failures" srcFile="${tmp.dir}/regression-failures.txt" xmlns:if="ant:if" if:set="regressions.present"/>
+        <loadfile property="regression.failures" srcFile="${tmp.dir}/regression-failures.txt"/>
+        <fail xmlns:if="ant:if" if:set="regressions.present" unless="regression.failures" message="Regression failures file exists but is empty - possible logic error"/>
         <fail xmlns:if="ant:if" if:set="regressions.present">Mismatch with expected results:
 ${regression.failures}</fail>
+        <!-- Clean up per-docType failure files -->
+        <delete>
+            <fileset dir="${tmp.dir}" includes="regression-failures-*.txt"/>
+        </delete>
     </target>
     
     <target name="check-html">
