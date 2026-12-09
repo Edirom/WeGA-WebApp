@@ -121,7 +121,11 @@ class WegaPreviewIcon extends HTMLElement {
         if (!href) return;
 
         event.preventDefault();
-        window.location.assign(href);
+        if (event.key === 'Enter' && (event.metaKey || event.ctrlKey || event.shiftKey)) {
+            window.open(href, '_blank', 'noopener');
+        } else {
+            window.location.assign(href);
+        }
     };
 
     /** Observe href because templating may add it after the custom element is connected. */
