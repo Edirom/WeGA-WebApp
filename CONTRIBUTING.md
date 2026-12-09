@@ -100,16 +100,23 @@ The test targets themselves run on the host and need `prettydiff` and `vnu-jar` 
 ant yarn                # once: installs prettydiff and vnu-jar into node_modules
 ant docker_run          # optional: build + start the test container
 ant test                # xqsuite unit tests + HTML regression tests
+ant test-external       # optional: functional tests calling live external services
 ant docker_cleanup      # optional: tear down the test container
 ```
 
-Two kinds of tests exist:
+Three kinds of tests exist:
 
 - **XQSuite unit tests** in `testing/xqsuite/*-tests.xqm`. New test modules must be
   imported and listed in `run-unit-tests.xql`.
 - **HTML regression tests**: `testing/urls/<docType>.txt` lists pages, their HTML is
   curled, flattened with `testing/flatten.xsl` and diffed against
-  `testing/expected-results/<docType>/`. Any difference fails the build.
+  `testing/expected-results/<docType>/`. All document types are checked even when
+  some fail; a summary of the mismatches is reported at the end.
+- **XQSuite functional tests for external requests** in
+  `testing/xqsuite/external-requests-tests.xqm`. These call live services
+  (Wikipedia, Wikidata, GeoNames, BEACON, DNB, VIAF) and are kept out of the default
+  `test` target so that service hiccups don't break the build. Externally derived
+  content is likewise flattened out of the regression diff (see `testing/flatten.xsl`).
 
 When a change intentionally alters output, regenerate the snapshots with the container
 running and review the diff before committing:

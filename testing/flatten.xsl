@@ -83,13 +83,33 @@
     </xsl:template>
     
     <xsl:template match="html:div[contains(@class, 'iconographie')]"/>
+
+    <!--
+        External resources (Wikipedia, Wikidata, GeoNames, BEACON, DNB) may fail
+        or change their data, so all externally derived content is stripped from
+        the comparison (cf. issue #787).
+        The corresponding functionality is covered by the functional unit tests
+        in testing/xqsuite/external-requests-tests.xqm (run via `ant test-external`).
+    -->
+    <xsl:template match="html:a[@href=('#wikipediaText', '#gndText', '#gnd-beacon')]"/>
+    <xsl:template match="html:a[@class='nav-link deactivated']"/>
+
+    <!-- portrait captions are taken from external sources (e.g. Wikipedia image captions) -->
+    <xsl:template match="@title[ancestor::html:div[contains(@class, 'portrait')]] | @alt[ancestor::html:div[contains(@class, 'portrait')]]"/>
+
+    <!-- the portrait credits ("Bildquelle") contain external source names and links -->
+    <xsl:template match="html:div[contains(@class, 'portrait')]/html:div[contains(@class, 'back')]"/>
+
+    <!-- the GeoNames tab data (alternate names, parent country names) is retrieved from the GeoNames API -->
+    <xsl:template match="html:div[@id='geonames']/html:dl"/>
+
     <xsl:template match="html:span[matches(., '^Letzte Änderung dieses Dokuments am \d\d?\. \w+ \d{4}')]"/>
     <xsl:template match="html:a[matches(., '^Version \d+\.\d+(\.\d+)?(\-alpha)? vom \d\d?\. \w+ \d{4}')]"/>
     <xsl:template match="html:h2[matches(., '^\d+ Suchergebnisse$')]"/>
     <xsl:template match="html:small[matches(., '^ \(\d+\)$')]"/><!-- Anzahl der jeweiligen Dokumente (Backlinks, Briefe, etc.) in den Personentabs -->
     <xsl:template match="html:a[@class='page-link'][matches(@href, '\?page=\d+')]"/>
     <xsl:template match="html:a[@class='page-link'][matches(@href, '\?limit=\d+')]"/>
-    <xsl:template match="html:div[@id='gnd-beacon'][count(html:ul/html:li) gt 1]"/><!-- Beacon Links verändern sich gerne in Kleinigkeiten, daher hier entfernt -->
+    <xsl:template match="html:div[@id='gnd-beacon']"/><!-- Beacon Links verändern sich gerne in Kleinigkeiten, daher hier entfernt -->
     
     <xsl:template match="@id"/>
     <xsl:template match="@data-ref"/>

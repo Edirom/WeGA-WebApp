@@ -31,7 +31,12 @@
     
     <target name="test" depends="xqsuite">
         <description>Run the regression test, i.e. diffing HTML pages against expected results</description>
-        <parallel threadCount="5" failonany="yes">
+        <!-- remove stale failure summaries so check-regression-failures only sees this run -->
+        <delete quiet="true">
+            <fileset dir="${tmp.dir}" includes="regression-failures*.txt"/>
+        </delete>
+        <!-- NB: every batch is run even when some fail (fail-at-end); the summary check happens below -->
+        <parallel threadCount="5" failonany="no">
             <regressiontest doctype="addenda"/>
             <regressiontest doctype="news"/>
             <regressiontest doctype="works"/>
@@ -46,6 +51,7 @@
             <regressiontest doctype="places"/>
             <regressiontest doctype="sources"/>
         </parallel>
+        <antcall target="check-regression-failures"/>
     </target>
     
     <target name="yarn" depends="init">
