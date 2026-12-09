@@ -112,7 +112,7 @@
             <fileset dir="${tmp.dir}" includes="regression-failures-*.txt"/>
         </concat>
         <available property="regressions.present" file="${tmp.dir}/regression-failures.txt"/>
-        <loadfile property="regression.failures" srcFile="${tmp.dir}/regression-failures.txt"/>
+        <loadfile property="regression.failures" srcFile="${tmp.dir}/regression-failures.txt" failonerror="false"/>
         <fail xmlns:if="ant:if" if:set="regressions.present" unless="regression.failures" message="Regression failures file exists but is empty - possible logic error"/>
         <fail xmlns:if="ant:if" if:set="regressions.present">Mismatch with expected results:
 ${regression.failures}</fail>
