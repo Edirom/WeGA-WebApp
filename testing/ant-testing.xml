@@ -89,12 +89,26 @@
             <env key="LANG" value="C"/>
         </exec>
         <echo>${diff.grep.out}</echo>
-        <fail>
-            <condition>
-                <length string="${diff.grep.out}" trim="true" when="greater" length="0"/>
-            </condition>
-            Mismatch with expected results
-        </fail>
+        <!--
+            Record failing batches to a file instead of failing immediately (fail-at-end, cf. issue #787).
+            NB: properties set inside antcall don't propagate to the caller, hence the file-based approach.
+        -->
+        <condition property="diff.failed">
+            <length string="${diff.grep.out}" trim="true" when="greater" length="0"/>
+        </condition>
+        <echo xmlns:if="ant:if" if:set="diff.failed" file="${tmp.dir}/regression-failures.txt" append="true">== ${docType} ==${line.separator}${diff.grep.out}${line.separator}</echo>
+    </target>
+
+    <target name="check-regression-failures">
+        <description>
+            Fail the build if any regressiontest batch recorded mismatches.
+            Called by the `test` target *after* all batches have been run
+            so every docType gets checked regardless of earlier failures.
+        </description>
+        <available property="regressions.present" file="${tmp.dir}/regression-failures.txt"/>
+        <loadfile property="regression.failures" srcFile="${tmp.dir}/regression-failures.txt" xmlns:if="ant:if" if:set="regressions.present"/>
+        <fail xmlns:if="ant:if" if:set="regressions.present">Mismatch with expected results:
+${regression.failures}</fail>
     </target>
     
     <target name="check-html">
