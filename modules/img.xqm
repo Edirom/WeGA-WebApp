@@ -492,10 +492,10 @@ declare
 declare %private function img:get-generic-portrait($model as map(*), $lang as xs:string) as map(*) {
     let $docType := config:get-doctype-by-id($model?docID)
     let $wdtObj := wdt:lookup($docType, $model?doc)
-(:    let $log := util:log-system-out("docType: " || $docType):)
-(:    let $log := util:log-system-out("docID: " || $model?docID):)
     return
-        $wdtObj?preview-icon
+        if(exists($wdtObj))
+        then $wdtObj?preview-icon
+        else map {}
 };
 
 (:~
