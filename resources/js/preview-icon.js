@@ -111,7 +111,7 @@ class WegaPreviewIcon extends HTMLElement {
         if (!href) return;
 
         event.preventDefault();
-        window.open(href, '_blank');
+        window.open(href, '_blank', 'noopener');
     };
 
     /** Support Enter and Space activation for keyboard users. */
