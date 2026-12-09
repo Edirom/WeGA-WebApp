@@ -393,15 +393,28 @@ declare function api:reconciliation-match($model as map(*)) as map(*) {
                             }
 };
 
+
 declare %private function api:reconciliation-request() as map(*) {
     let $data := request:get-data()
+    let $content-type := request:get-header('Content-Type')
     return
-        typeswitch($data)
-            case map(*) return $data
-            case xs:string return parse-json($data)
-            case xs:base64Binary return parse-json(util:binary-to-string($data))
+        if (contains($content-type,'application/x-www-form-urlencoded') and request:get-parameter('queries', '') castable as xs:string)
+        then map {
+                'legacy-queries' : request:get-parameter('queries', ''),
+                'is-legacy'      : true()
+               }
+        else typeswitch($data)
+            case map(*) return map:merge(($data, map {'is-legacy': false()}))
+            case xs:string
+                 return
+                    try {
+                        map:merge((map {'data-string': $data, 'is-legacy': false()}, parse-json($data)))
+                    } catch * {
+                        map {'data-string': $data, 'is-legacy': false()}
+                    }
+            case xs:base64Binary return map:merge((map {'is-legacy': false()}, parse-json(util:binary-to-string($data))))
             default return error($api:INVALID_PARAMETER, 'Unable to parse the reconciliation request body.')
-};
+        }
 
 declare %private function api:reconciliation-query-candidates(
     $query as map(*),
