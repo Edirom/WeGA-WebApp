@@ -406,6 +406,73 @@ declare function api:reconciliation-match($request as map(*)?, $model as map(*))
                                     }
                                 }
                             }
+}
+
+;
+
+(: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ : Legacy v0.2 format support (OpenRefine compatible)
+ : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ :)
+declare function api:reconciliation-legacy-match($request as map(*), $model as map(*)) as map(*) {
+    let $queries-json := $request?legacy-queries
+    let $queries-map := try {
+        parse-json($queries-json)
+    } catch * {
+        map {}
+    }
+    let $queries-array := array:flatten(
+        for $key in map:keys($queries-map)
+        let $item := $queries-map?($key)
+        where $item instance of map(*)
+        return map {
+            'query'        : $item?query,
+            'type'         : $item?type,
+            'limit'        : if (exists($item?limit)) then $item?limit else (),
+            'conditions'   : array {
+                for $prop in $item?properties?
+                return map {
+                    'matchType'     : 'name',
+                    'property'      : $prop?pid,
+                    'propertyValue' : array { $prop?v }
+                }
+            }
+        }
+    )
+    let $request-with-queries := map:merge(($request, map {'queries': $queries-array}))
+    let $standard-result := try {
+        api:reconciliation-match($request-with-queries, $model)
+    } catch * {
+        map {
+            'results' : map {
+                'results' : array {}
+            }
+        }
+    }
+    return
+        if ($standard-result?results) then
+            let $legacy-results := array {
+                for $query-result at $query-index in $standard-result?results?results?*
+                return map {
+                    'q'         : $query-index - 1,
+                    'result'    : array {
+                        for $candidate in $query-result?candidates?*
+                        let $type-array := $candidate?type
+                        (: Convert type to space-separated string for legacy compatibility - extract 'id' from type maps :)
+                        let $type-ids := if ($type-array instance of array(*)) then for $type in $type-array? return $type?id else ()
+                        let $type-string := string-join($type-ids, ' ')
+                        return map {
+                            'id'        : $candidate?id,
+                            'name'      : $candidate?name,
+                            'type'      : array { $type-string },
+                            'score'     : $candidate?score,
+                            'match'     : true()
+                        }
+                    }
+                }
+            }
+            map { 'results' : $legacy-results }
+        else
+            $standard-result
 };
 
 
