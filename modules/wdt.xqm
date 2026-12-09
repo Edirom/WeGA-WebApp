@@ -1260,8 +1260,7 @@ declare function wdt:lookup($name as xs:string, $item as item()*) as map(*) {
 (:~
  : Helper function for creating a preview icon for a given URL and caption
  :
- : @param $url The URL of the preview icon
- : @param $caption The caption for the preview icon
+ : @param $overwrites a map object with overrides for the keys 'caption', 'linkTarget', 'source', 'url', and 'mimeType'
  : @return A map containing the preview icon information
  :)
 declare %private function wdt:preview-icon-map($overwrites as map(*)) as map(*) {
