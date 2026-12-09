@@ -3,8 +3,9 @@
  *
  * Element interface:
  * - `href` (optional): document URL. Adds link semantics and navigates on click,
- *   Enter, or Space; Ctrl/Cmd-click and middle-click open a new tab. When no
- *   `data-url` is present, this must be an `.html` document URL and is used to
+ *   Enter, or Space; Ctrl/Cmd-click, Shift-click, and middle-click open a new
+ *   browsing context. When no `data-url` is present, this must be an `.html`
+ *   document URL and is used to
  *   request the portrait endpoint. Without `href`, the icon is not interactive.
  * - `data-url` (optional): direct image/icon URL. If present, it takes precedence
  *   over portrait lookup. `.svg` URLs are detected from the pathname; all other
@@ -86,14 +87,15 @@ class WegaPreviewIcon extends HTMLElement {
         }
     }
 
-    /** Match common anchor click behavior for normal and modified left clicks. */
+    /** Navigate on a left click; modified clicks open another browsing context. */
     handleClick = (event) => {
-        if (event.defaultPrevented || event.button !== 0 || event.shiftKey || event.altKey) return;
+        if (event.defaultPrevented || event.button !== 0) return;
         const href = this.getAttribute('href');
         if (!href) return;
 
-        if (event.metaKey || event.ctrlKey) {
-            window.open(href, '_blank');
+        if (event.metaKey || event.ctrlKey || event.shiftKey) {
+            event.preventDefault();
+            window.open(href, '_blank', 'noopener');
             return;
         }
         event.preventDefault();
