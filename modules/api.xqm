@@ -318,8 +318,12 @@ declare function api:search-entity($model as map(*)) as map(*) {
 declare function api:reconciliation-manifest($model as map(*)) as map(*) {
     map {
         'results': map {
-            'versions': array { '1.0-draft' },
-            'name': 'WeGA Reconciliation Service',
+            'versions': array { '0.2', '1.0-draft' },
+            'name': 'WeGA Reconciliation Service (OpenRefine compatible)',
+            'identifierSpace': 'https://weber-gesamtausgabe.de/id/'
+            ,
+            'schemaSpace': 'https://weber-gesamtausgabe.de/schema/'
+            ,
             'defaultTypes': array {
                 map { 'id': '/person', 'name': 'Person' },
                 map { 'id': '/organization', 'name': 'Organization' },
@@ -330,12 +334,18 @@ declare function api:reconciliation-manifest($model as map(*)) as map(*) {
                 'url': config:api-base($model?('openapi:config')) => substring-before('/api/') || '/{id}'
             },
             'suggest': map { 'entity': true(), 'property': false(), 'type': false() },
-            'standardizedScore': true()
+            'standardizedScore': true(),
+            'documentation': 'https://reconciliation-api.github.io/specs/1.0-draft/\nhttps://github.com/OpenRefine/OpenRefine/wiki/Reconciliation-Service-API',
+            'logo': 'https://weber-gesamtausgabe.de/resources/images/wega-logo.svg',
+            'serviceVersion': '0.2 / 1.0-draft',
+            'batchSize': 100,
+            'lang': 'de',
+            'dir': 'ltr'
         }
     }
 };
 
-declare function api:reconciliation($model as map(*)) as map(*) {
+declare function api:reconciliation($request as map(*)?, $model as map(*)) as map(*) {
     api:reconciliation-manifest($model)
 };
 
