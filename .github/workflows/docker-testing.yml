@@ -20,5 +20,5 @@ jobs:
       - name: Run tests
         run: ant -lib /usr/share/java -Dprettydiff.cmd=`which prettydiff` test
       - name: Run external tests
-        run: ant -lib /usr/share/java -Dprettydiff.cmd=`which prettydiff` external-tests
+        run: ant -lib /usr/share/java -Dprettydiff.cmd=`which prettydiff` test-external
         continue-on-error: true
