@@ -29,6 +29,8 @@
  * event handlers, external references, and CSS imports before being inlined.
  * Portrait mode requests `<document-path>/portrait.html` and uses its first `<img>`.
  * Failed requests replace the spinner with a non-interactive image placeholder icon.
+ * Bitmap and portrait images are only considered loaded after their load event;
+ * failed/broken image responses therefore enter the same placeholder path.
  *
  * Example direct icon: `<wega-preview-icon href="/de/A012345.html"
  * data-url="/resources/img/icons/icon.svg" data-type="svg" alt="Preview" />`.
@@ -162,8 +164,7 @@ class WegaPreviewIcon extends HTMLElement {
             const image = document.createElement('img');
             image.className = this.getAttribute('data-image-class') || 'img-fluid';
             image.alt = this.getAttribute('alt') || 'preview-icon';
-            image.src = url;
-            this.replaceChildren(image);
+            await this.showImage(image, url);
         }
     }
 
@@ -184,7 +185,34 @@ class WegaPreviewIcon extends HTMLElement {
         const image = documentFragment.querySelector('img');
         if (!image) throw new Error('Portrait response did not contain an image');
 
-        this.replaceChildren(document.importNode(image, true));
+        await this.showImage(document.importNode(image, true));
+    }
+
+    /** Insert an image and wait for its load/error event so failures reach load(). */
+    showImage(image, src = image.src) {
+        return new Promise((resolve, reject) => {
+            const onLoad = () => {
+                cleanup();
+                this.replaceChildren(image);
+                resolve();
+            };
+            const onError = () => {
+                cleanup();
+                reject(new Error(`Image failed to load: ${src}`));
+            };
+            const cleanup = () => {
+                image.removeEventListener('load', onLoad);
+                image.removeEventListener('error', onError);
+            };
+
+            image.addEventListener('load', onLoad);
+            image.addEventListener('error', onError);
+            image.src = src;
+            if (image.complete) {
+                if (image.naturalWidth > 0) onLoad();
+                else onError();
+            }
+        });
     }
 
     /** Parse and sanitize fetched SVG markup before inserting it into the live document. */
