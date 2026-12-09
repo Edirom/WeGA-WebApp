@@ -367,7 +367,6 @@ declare
  : @return the preview icon element with its link and icon URLs
  :)
 declare
-    %templates:wrap
     function gl:preview-icon($node as node(), $model as map(*)) as element() {
         element {node-name($node)} {
             $node/@*[not(local-name(.) = ('href', 'data-url'))],
