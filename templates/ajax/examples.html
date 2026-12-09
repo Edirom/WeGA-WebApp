@@ -9,15 +9,10 @@
 			<li class="media" data-template="app-shared:each" data-template-from="result-page-entries" data-template-to="result-page-entry">
 				<div data-template="gl:preview">
 					<div class="portrait preview-icon" data-template="app-shared:if-matches" data-template-key="docType" data-template-value="persons">
-						<a class="pull-left" data-template="app-shared:set-attr" data-template-attr="href" data-template-key="docURL">
-							<!-- Image will load via AJAX -->
-							<i class="fa fa-spinner fa-spin fa-2x"/>
-						</a>
+						<wega-preview-icon class="pull-left" data-template="app-shared:set-attr" data-template-attr="href" data-template-key="docURL" alt="preview-icon"></wega-preview-icon>
 					</div>
 					<div class="preview-icon" data-template="app-shared:if-not-matches" data-template-key="docType" data-template-value="persons">
-						<a class="pull-left" data-template="app-shared:set-attr" data-template-attr="href" data-template-key="docURL">
-							<img src="$resources/img/icons/icon_letters.png" data-template="app-shared:set-attr" data-template-attr="src" data-template-key="icon-src" class="img-fluid" alt="preview-icon"/>
-						</a>
+						<wega-preview-icon class="pull-left" data-template="gl:preview-icon" data-image-class="img-fluid" alt="preview-icon"></wega-preview-icon>
 					</div>
 					<div class="media-body">
 						<h3 class="media-heading"><a data-template="app:preview-title">Carl Maria von Weber für Elise Vigitill [Stammbuchblatt]</a></h3>

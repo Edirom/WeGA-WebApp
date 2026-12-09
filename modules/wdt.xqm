@@ -66,7 +66,18 @@ declare function wdt:orgs($item as item()*) as map(*) {
                 str:normalize-space($org/tei:orgName[@type = 'reg']) || ' (' || string-join($org/tei:state[tei:label='Art der Institution']/tei:desc, ', ') || ')'
         },
         'memberOf' : ('sitemap', 'unary-docTypes'), (: index, search :)
-        'search' : ()
+        'search' : (),
+        'preview-icon' :
+            wdt:preview-icon-map(
+                map {
+                    'url':
+                        function($size as xs:string?) {
+                            switch($size)
+                            case 'thumb' case 'small' return config:link-to-current-app('resources/img/icons/icon_orgs.png')
+                            default return config:link-to-current-app('resources/img/icons/icon_orgs_gross.png')
+                        }
+                }
+            )
     }
 };
 
@@ -118,7 +129,31 @@ declare function wdt:persons($item as item()*) as map(*) {
                 else wega-util:log-to-file('error', 'wdt:persons()("label-facets"): failed to get string') => string()
         },
         'memberOf' : ('sitemap', 'unary-docTypes'),
-        'search' : ()
+        'search' : (),
+        'preview-icon' :
+            (: NB: the document is only inspected when the url-function is called
+                because $item can be a large collection or a mere ID string :)
+            wdt:preview-icon-map(
+                map {
+                    'caption': 'no portrait available',
+                    'url':
+                        function($size as xs:string?) {
+                            let $sex := wdt:get-root-element($item)//tei:sex => str:normalize-space()
+                            let $urlBase :=
+                                if($sex = 'm') then 'resources/img/icons/icon_person_mann'
+                                else if($sex = 'f') then 'resources/img/icons/icon_person_frau'
+                                else 'resources/img/icons/icon_person_unbekannt_gross'
+                            return
+                                switch($size)
+                                case 'thumb' case 'small' return config:link-to-current-app(
+                                    if($sex = ('m','f')) then $urlBase || '.png' else 'resources/img/icons/icon_persons.png'
+                                )
+                                default return config:link-to-current-app(
+                                    if($sex = ('m','f')) then $urlBase || '_gross.png' else 'resources/img/icons/icon_person_unbekannt_gross.png'
+                                )
+                        }
+                }
+            )
     }
 };
 
@@ -396,7 +431,25 @@ declare function wdt:works($item as item()*) as map(*) {
         'search' : function($query as element(query)) {
             $item[mei:mei]/mei:mei[ft:query(., $query)] | 
             $item[mei:mei]//mei:title[ft:query(., $query)]
-        }
+        },
+        'preview-icon' :
+            (: NB: the document is only inspected when the url-function is called
+                because $item can be a large collection or a mere ID string :)
+            wdt:preview-icon-map(
+                map {
+                    'url':
+                        function($size as xs:string?) {
+                            let $baseURL :=
+                                if(wdt:get-root-element($item)//mei:term/data(@class) = 'http://d-nb.info/standards/elementset/gnd#MusicalWork')
+                                then 'resources/img/icons/icon_musicalWorks'
+                                else 'resources/img/icons/icon_works'
+                            return
+                                switch($size)
+                                case 'thumb' case 'small' return config:link-to-current-app($baseURL || '.png')
+                                default return config:link-to-current-app($baseURL || '_gross.png')
+                        }
+                }
+            )
     }
 };
 
@@ -715,7 +768,18 @@ declare function wdt:places($item as item()*) as map(*) {
         'search' : function($query as element(query)) {
             $item[tei:place]//tei:placeName[ft:query(., $query)] | 
             $item[tei:place]/tei:place[ft:query(., $query)] 
-        }
+        },
+        'preview-icon' :
+            wdt:preview-icon-map(
+                map {
+                    'url':
+                        function($size as xs:string?) {
+                            switch($size)
+                            case 'thumb' case 'small' return config:link-to-current-app('resources/img/icons/icon_places.png')
+                            default return config:link-to-current-app('resources/img/icons/icon_places_gross.png')
+                        }
+                }
+            )
     }
 };
 
@@ -1181,7 +1245,8 @@ declare variable $wdt:functions :=
             xs:QName('wdt:lookup'), 
             xs:QName('wdt:members'), 
             xs:QName('wdt:sort-key-person'),
-            xs:QName('wdt:get-root-element')
+            xs:QName('wdt:get-root-element'),
+            xs:QName('wdt:preview-icon-map')
             )) 
         then ()
         else $func
@@ -1190,4 +1255,23 @@ declare variable $wdt:functions :=
 declare function wdt:lookup($name as xs:string, $item as item()*) as map(*) {
     try { function-lookup(xs:QName('wdt:' || $name), 1)($item) }
     catch * { wega-util:log-to-file('error', 'wdt:lookup(): failed to lookup function "' || $name || '"'  || ' &#10;' || string-join(($err:code, $err:description), ' &#10;')) }
+};
+
+(:~
+ : Helper function for creating a preview icon for a given URL and caption
+ :
+ : @param $overwrites a map object with overrides for the keys 'caption', 'linkTarget', 'source', 'url', and 'mimeType'
+ : @return A map containing the preview icon information
+ :)
+declare %private function wdt:preview-icon-map($overwrites as map(*)) as map(*) {
+    let $defaults := 
+        map {
+              'caption': (),
+              'linkTarget': (),
+              'source': 'Carl-Maria-von-Weber-Gesamtausgabe',
+              'url': function($size){()},
+              'mimeType': 'image/png'
+        }
+    return
+        map:merge(($defaults, $overwrites))
 };

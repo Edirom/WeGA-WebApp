@@ -356,6 +356,24 @@ declare
 	            'icon-src' : '$resources/img/icons/icon_' || $docType || '.png'
 	        }
 };
+
+(:~
+ : Adds the document and icon URLs to a preview icon custom element. The
+ : resulting `href` acts as the custom element's link and supports portrait lookup
+ : when the direct icon URL is empty.
+ :
+ : @param $node the preview icon element
+ : @param $model the preview model
+ : @return the preview icon element with its link and icon URLs
+ :)
+declare
+    function gl:preview-icon($node as node(), $model as map(*)) as element() {
+        element {node-name($node)} {
+            $node/@*[not(local-name(.) = ('href', 'data-url'))],
+            if($model?docURL) then attribute href {$model?docURL} else (),
+            if($model?icon-src) then attribute {'data-url'} {$model?icon-src} else ()
+        }
+};
 	
 declare function gl:print-customization($node as node(), $model as map(*)) {
 	let $modified := (:if(deep-equal($model?customization, $model?spec)):)

@@ -1,13 +1,11 @@
 <div xmlns="http://www.w3.org/1999/xhtml" data-template="app:preview">
     <div class="preview-icon">
-        <a class="pull-left" data-template="app-shared:set-attr" data-template-attr="href" data-template-key="docURL">
-            <span data-template="app-shared:if-not-matches" data-template-key="docType" data-template-value="addenda" data-template-wrap="no">
-                <img src="$resources/img/icons/icon_thematicCommentaries.png" class="img-fluid" alt="preview-icon"/>
-            </span>
-            <span data-template="app-shared:if-matches" data-template-key="docType" data-template-value="addenda" data-template-wrap="no">
-                <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
-            </span>
-        </a>
+        <span data-template="app-shared:if-not-matches" data-template-key="docType" data-template-value="addenda" data-template-wrap="no">
+            <wega-preview-icon class="pull-left" data-template="app-shared:set-attr" data-template-attr="href" data-template-key="docURL" data-url="$resources/img/icons/icon_thematicCommentaries.png"></wega-preview-icon>
+        </span>
+        <span data-template="app-shared:if-matches" data-template-key="docType" data-template-value="addenda" data-template-wrap="no">
+            <wega-preview-icon class="pull-left" data-template="app-shared:set-attr" data-template-attr="href" data-template-key="docURL" data-url="$resources/img/icons/icon_addenda.svg"></wega-preview-icon>
+        </span>
     </div>
     <div class="media-body" data-template="app:preview-details">
         <h3 class="media-heading">
