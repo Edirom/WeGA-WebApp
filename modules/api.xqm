@@ -349,12 +349,17 @@ declare function api:reconciliation($request as map(*)?, $model as map(*)) as ma
     api:reconciliation-manifest($model)
 };
 
-declare function api:reconciliation-match($model as map(*)) as map(*) {
-    let $request := try { api:reconciliation-request() } catch * { () }
+declare function api:reconciliation-match($request as map(*)?, $model as map(*)) as map(*) {
+    let $request := if($request) then $request else try { api:reconciliation-request() } catch * { () }
+    let $path := request:get-attribute('exist:path')
     return
         if(request:get-method() ne 'POST') then
             map { 'code': 405, 'message': 'The match endpoint requires POST.' }
-        else if(not($request instance of map(*)) or not($request?queries instance of array(*))) then
+        else if(not($request instance of map(*))) then
+            map { 'code': 400, 'message': 'Invalid request format.' }
+        else if($request?is-legacy = true() or ends-with($path, '/reconciliation')) then
+            api:reconciliation-legacy-match($request, $model)
+        else if(not($request?queries instance of array(*))) then
             map { 'code': 400, 'message': 'The request body must contain a queries array.' }
         else
             let $queries := $request?queries?*
