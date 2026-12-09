@@ -319,11 +319,9 @@ declare function api:reconciliation-manifest($model as map(*)) as map(*) {
     map {
         'results': map {
             'versions': array { '0.2', '1.0-draft' },
-            'name': 'WeGA Reconciliation Service (OpenRefine compatible)',
-            'identifierSpace': 'https://weber-gesamtausgabe.de/id/'
-            ,
-            'schemaSpace': 'https://weber-gesamtausgabe.de/schema/'
-            ,
+            'name': 'WeGA Reconciliation Service',
+            'identifierSpace': 'https://weber-gesamtausgabe.de/id/',
+            'schemaSpace': 'https://weber-gesamtausgabe.de/schema/',
             'defaultTypes': array {
                 map { 'id': '/person', 'name': 'Person' },
                 map { 'id': '/organization', 'name': 'Organization' },
@@ -335,7 +333,7 @@ declare function api:reconciliation-manifest($model as map(*)) as map(*) {
             },
             'suggest': map { 'entity': true(), 'property': false(), 'type': false() },
             'standardizedScore': true(),
-            'documentation': 'https://reconciliation-api.github.io/specs/1.0-draft/\nhttps://github.com/OpenRefine/OpenRefine/wiki/Reconciliation-Service-API',
+            'documentation': 'https://reconciliation-api.github.io/specs/1.0-draft/',
             'logo': 'https://weber-gesamtausgabe.de/resources/images/wega-logo.svg',
             'serviceVersion': '0.2 / 1.0-draft',
             'batchSize': 100,
@@ -345,19 +343,25 @@ declare function api:reconciliation-manifest($model as map(*)) as map(*) {
     }
 };
 
-declare function api:reconciliation($request as map(*)?, $model as map(*)) as map(*) {
-    api:reconciliation-manifest($model)
+(:~
+ :  Service root: serves the manifest on GET, and — for legacy OpenRefine (v0.2)
+ :  clients that POST their query batch to the service root — dispatches to the
+ :  match endpoint. A 1.0-draft JSON body posted to the root is processed as well.
+ :)
+declare function api:reconciliation($model as map(*)) as map(*) {
+    if(request:get-method() = 'POST')
+    then api:reconciliation-match($model)
+    else api:reconciliation-manifest($model)
 };
 
-declare function api:reconciliation-match($request as map(*)?, $model as map(*)) as map(*) {
-    let $request := if($request) then $request else try { api:reconciliation-request() } catch * { () }
-    let $path := request:get-attribute('exist:path')
+declare function api:reconciliation-match($model as map(*)) as map(*) {
+    let $request := try { api:reconciliation-request() } catch * { () }
     return
         if(request:get-method() ne 'POST') then
             map { 'code': 405, 'message': 'The match endpoint requires POST.' }
         else if(not($request instance of map(*))) then
             map { 'code': 400, 'message': 'Invalid request format.' }
-        else if($request?is-legacy = true() or ends-with($path, '/reconciliation')) then
+        else if($request?is-legacy = true()) then
             api:reconciliation-legacy-match($request, $model)
         else if(not($request?queries instance of array(*))) then
             map { 'code': 400, 'message': 'The request body must contain a queries array.' }
@@ -406,97 +410,113 @@ declare function api:reconciliation-match($request as map(*)?, $model as map(*))
                                     }
                                 }
                             }
-}
-
-;
-
-(: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
- : Legacy v0.2 format support (OpenRefine compatible)
- : ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ :)
+};
+(:~
+ :  Legacy v0.2 format support (OpenRefine compatible)
+ :
+ :  OpenRefine POSTs a form-encoded `queries` parameter containing a JSON object
+ :  keyed by query identifiers, e.g.
+ :  { "q0": { "query": "Weber", "type": "/person", "properties": [ { "pid": "gnd", "v": "118629662" } ] } }
+ :  and expects the candidates keyed by the very same identifiers:
+ :  { "q0": { "result": [ { "id": …, "name": …, "type": […], "score": …, "match": … } ] } }
+ :)
 declare function api:reconciliation-legacy-match($request as map(*), $model as map(*)) as map(*) {
-    let $queries-json := $request?legacy-queries
-    let $queries-map := try {
-        parse-json($queries-json)
-    } catch * {
-        map {}
-    }
-    let $queries-array := array:flatten(
-        for $key in map:keys($queries-map)
-        let $item := $queries-map?($key)
-        where $item instance of map(*)
-        return map {
-            'query'        : $item?query,
-            'type'         : $item?type,
-            'limit'        : if (exists($item?limit)) then $item?limit else (),
-            'conditions'   : array {
-                for $prop in $item?properties?
-                return map {
-                    'matchType'     : 'name',
-                    'property'      : $prop?pid,
-                    'propertyValue' : array { $prop?v }
-                }
-            }
-        }
-    )
-    let $request-with-queries := map:merge(($request, map {'queries': $queries-array}))
-    let $standard-result := try {
-        api:reconciliation-match($request-with-queries, $model)
-    } catch * {
-        map {
-            'results' : map {
-                'results' : array {}
-            }
-        }
-    }
+    let $parsed := try { parse-json($request?legacy-queries) } catch * { () }
     return
-        if ($standard-result?results) then
-            let $legacy-results := array {
-                for $query-result at $query-index in $standard-result?results?results?*
-                return map {
-                    'q'         : $query-index - 1,
-                    'result'    : array {
-                        for $candidate in $query-result?candidates?*
-                        let $type-array := $candidate?type
-                        (: Convert type to space-separated string for legacy compatibility - extract 'id' from type maps :)
-                        let $type-ids := if ($type-array instance of array(*)) then for $type in $type-array? return $type?id else ()
-                        let $type-string := string-join($type-ids, ' ')
-                        return map {
-                            'id'        : $candidate?id,
-                            'name'      : $candidate?name,
-                            'type'      : array { $type-string },
-                            'score'     : $candidate?score,
-                            'match'     : true()
-                        }
-                    }
-                }
-            }
-            map { 'results' : $legacy-results }
+        if(not($parsed instance of map(*))) then
+            map { 'code': 400, 'message': 'Unable to parse the queries parameter as JSON.' }
         else
-            $standard-result
+            let $queries := api:reconciliation-legacy-queries($parsed)
+            let $invalid-query := some $query in $queries satisfies
+                empty($query?query?conditions?*)
+            return
+                if($invalid-query) then
+                    map { 'code': 400, 'message': 'Each query must contain a query string or at least one property value.' }
+                else
+                    map {
+                        'results': map:merge(
+                            for $query in $queries
+                            return map:entry($query?id, map {
+                                'result': array {
+                                    api:reconciliation-legacy-candidates(
+                                        api:reconciliation-query-candidates($query?query, $model)
+                                    )
+                                }
+                            })
+                        )
+                    }
+};
+
+(:~
+ :  Translate a legacy v0.2 queries object into the internal query format.
+ :  Returns a sequence of maps holding the legacy query `id` and the translated
+ :  `query` (i.e. type, limit and conditions). Since the service supports name
+ :  and id matching only, the query text itself and all property values are
+ :  translated into name conditions; property values may be strings or arrays
+ :  of strings.
+ :)
+declare function api:reconciliation-legacy-queries($parsed as map(*)) as map(*)* {
+    for $id in map:keys($parsed)
+    let $legacy-query := $parsed($id)
+    where $legacy-query instance of map(*)
+    return map {
+        'id': $id,
+        'query': map {
+            'type': if($legacy-query?type instance of array(*)) then $legacy-query?type?*[1] else $legacy-query?type,
+            'limit': $legacy-query?limit,
+            'conditions': array {
+                (
+                if(exists($legacy-query?query)) then
+                    map {
+                        'matchType': 'name',
+                        'propertyValue': array { $legacy-query?query }
+                    }
+                else (),
+                for $property in $legacy-query?properties?*
+                let $value := $property?v
+                where exists($value)
+                return map {
+                    'matchType': 'name',
+                    'property': $property?pid,
+                    'propertyValue': if($value instance of array(*)) then $value else array { $value }
+                }
+                )
+            }
+        }
+    }
+};
+
+declare %private function api:reconciliation-legacy-candidates($candidates as map(*)*) as map(*)* {
+    for $candidate in $candidates
+    return map {
+        'id': $candidate?id,
+        'name': $candidate?name,
+        'type': array { $candidate?type?*?id },
+        'score': $candidate?score,
+        'match': $candidate?match = true()
+    }
 };
 
 
 declare %private function api:reconciliation-request() as map(*) {
     let $data := request:get-data()
-    let $content-type := request:get-header('Content-Type')
     return
-        if (contains($content-type,'application/x-www-form-urlencoded') and request:get-parameter('queries', '') castable as xs:string)
+        (: Legacy v0.2 clients (OpenRefine) POST form-encoded with a `queries` parameter :)
+        if(contains(request:get-header('Content-Type'), 'application/x-www-form-urlencoded')
+            and exists(request:get-parameter('queries', ())))
         then map {
-                'legacy-queries' : request:get-parameter('queries', ''),
-                'is-legacy'      : true()
-               }
-        else typeswitch($data)
-            case map(*) return map:merge(($data, map {'is-legacy': false()}))
-            case xs:string
-                 return
-                    try {
-                        map:merge((map {'data-string': $data, 'is-legacy': false()}, parse-json($data)))
-                    } catch * {
-                        map {'data-string': $data, 'is-legacy': false()}
-                    }
-            case xs:base64Binary return map:merge((map {'is-legacy': false()}, parse-json(util:binary-to-string($data))))
-            default return error($api:INVALID_PARAMETER, 'Unable to parse the reconciliation request body.')
+            'legacy-queries': request:get-parameter('queries', ()),
+            'is-legacy': true()
         }
+        else
+            let $parsed :=
+                typeswitch($data)
+                    case map(*) return $data
+                    case xs:string return parse-json($data)
+                    case xs:base64Binary return parse-json(util:binary-to-string($data))
+                    default return error($api:INVALID_PARAMETER, 'Unable to parse the reconciliation request body.')
+            return map:merge(($parsed, map { 'is-legacy': false() }))
+};
 
 declare %private function api:reconciliation-query-candidates(
     $query as map(*),
