@@ -358,7 +358,9 @@ declare
 };
 
 (:~
- : Adds the document and icon URLs to a preview icon custom element
+ : Adds the document and icon URLs to a preview icon custom element. The
+ : resulting `href` acts as the custom element's link and supports portrait lookup
+ : when the direct icon URL is empty.
  :
  : @param $node the preview icon element
  : @param $model the preview model
