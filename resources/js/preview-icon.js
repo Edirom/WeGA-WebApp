@@ -230,7 +230,7 @@ class WegaPreviewIcon extends HTMLElement {
                 const value = attribute.value.trim();
                 if (name.startsWith('on') ||
                     ((name === 'href' || name === 'xlink:href') && value && !value.startsWith('#')) ||
-                    /url\s*\(\s*(['\"]?)(?!#)/i.test(value) ||
+                    /url\s*\((?!\s*['"]?#)/i.test(value) ||
                     (name === 'style' && /@import/i.test(value))) {
                     node.removeAttribute(attribute.name);
                 }
