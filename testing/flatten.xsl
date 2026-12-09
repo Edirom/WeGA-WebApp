@@ -91,6 +91,8 @@
         The corresponding functionality is covered by the functional unit tests
         in testing/xqsuite/external-requests-tests.xqm (run via `ant test-external`).
     -->
+    <xsl:template match="html:a[@href=('#wikipediaText', '#gndText', '#gnd-beacon')]"/>
+    <xsl:template match="html:a[@class='nav-link deactivated']"/>
 
     <!-- portrait captions are taken from external sources (e.g. Wikipedia image captions) -->
     <xsl:template match="@title[ancestor::html:div[contains(@class, 'portrait')]] | @alt[ancestor::html:div[contains(@class, 'portrait')]]"/>
