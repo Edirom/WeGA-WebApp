@@ -1,0 +1,76 @@
+get:
+  tags:
+    - Reconciliation
+  summary: Reconciliation service manifest
+  responses:
+    '200':
+      description: Reconciliation Service API manifest
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - versions
+              - name
+              - view
+            properties:
+              versions:
+                type: array
+                items:
+                  type: string
+              name:
+                type: string
+              defaultTypes:
+                type: array
+                items:
+                  type: object
+              view:
+                type: object
+              suggest:
+                type: object
+              standardizedScore:
+                type: boolean
+    default:
+      $ref: '../responses/unexpectedError.yaml'
+post:
+  tags:
+    - Reconciliation
+  summary: Reconcile a batch of entities
+  description: >-
+    The matching endpoint of the Reconciliation Service API. Accepts a
+    1.0-draft query batch (`application/json`) as well as the legacy
+    OpenRefine 0.2 format (`application/x-www-form-urlencoded` with a
+    `queries` parameter containing a JSON object keyed by query identifiers).
+    Legacy clients receive the candidates keyed by those identifiers,
+    1.0-draft clients a batch of results.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - queries
+          properties:
+            queries:
+              type: array
+              items:
+                type: object
+      application/x-www-form-urlencoded:
+        schema:
+          type: object
+          required:
+            - queries
+          properties:
+            queries:
+              type: string
+              description: 'JSON object keyed by query identifiers, e.g. {"q0": {"query": "Weber"}}'
+  responses:
+    '200':
+      description: Reconciliation results
+      content:
+        application/json:
+          schema:
+            type: object
+    default:
+      $ref: '../responses/unexpectedError.yaml'
