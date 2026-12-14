@@ -201,7 +201,11 @@
             </xsl:choose>
         </xsl:variable>
         <xsl:if test="@type='inWord' or @break='no'">
-            <span class="break_inWord">-</span>
+            <span class="break_inWord">
+                <xsl:call-template name="span-generated-text">
+                    <xsl:with-param name="content" select="'-'"/>
+                </xsl:call-template>
+            </span>
         </xsl:if>
         <span class="tei_pb-text" title="{$label}" data-content="{$label}">
             <xsl:if test="@facs">
