@@ -200,6 +200,9 @@
                 </xsl:otherwise>
             </xsl:choose>
         </xsl:variable>
+        <xsl:if test="@type='inWord' or @break='no'">
+            <span class="break_inWord">-</span>
+        </xsl:if>
         <span class="tei_pb-text" title="{$label}" data-content="{$label}">
             <xsl:if test="@facs">
                 <xsl:attribute name="data-facs" select="substring(@facs, 2)"/>
