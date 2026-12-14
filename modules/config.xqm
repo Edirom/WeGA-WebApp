@@ -443,9 +443,8 @@ declare function config:eXistDbWasUpdatedAfterwards($dateTime as xs:dateTime?) a
 declare function config:getDateTimeOfLastDBUpdate() as xs:dateTime? {
     if($config:vcs-change-history-file) then (
         let $document-uri := document-uri($config:vcs-change-history-file)
-        let $document-uri-tokens := tokenize($document-uri, '/')
-        let $collection := subsequence($document-uri-tokens, count($document-uri-tokens) - 1) => str:join-path-elements()
-        let $resource := $document-uri-tokens[last()]
+        let $collection := functx:substring-before-last($document-uri, '/')
+        let $resource := functx:substring-after-last($document-uri, '/')
         return
             xmldb:last-modified($collection, $resource)
     )
