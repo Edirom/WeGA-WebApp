@@ -51,8 +51,7 @@ declare function ct:create-header() as element(tei:teiHeader) {
                 <idno type="url">{config:get-option('permaLinkPrefix')}/cmif_v{$ct:version}.xml</idno>
                 <date when="{$ct:last-modified}"/>
                 <availability>
-                    <licence target="http://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</licence>
-                    <licence target="http://opensource.org/licenses/BSD-2-Clause">BSD-2</licence>
+                    <licence target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</licence>
                 </availability>
             </publicationStmt>
             <sourceDesc>
