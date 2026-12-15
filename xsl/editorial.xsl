@@ -154,18 +154,21 @@
     </xsl:template>
 
     <xsl:template match="tei:history">
-        <xsl:element name="h4">
-            <xsl:attribute name="class">media-heading</xsl:attribute>
-            <xsl:value-of select="wega:getLanguageString('provenance', $lang)"/> 
-        </xsl:element>
-        <xsl:element name="ul">
-            <!-- make tei:acquisition appear on top of the list -->
-            <xsl:for-each select="tei:acquisition, tei:provenance">
-                <xsl:element name="li">
-                    <xsl:apply-templates/>
-                </xsl:element>
-            </xsl:for-each>
-        </xsl:element>
+        <!-- make tei:acquisition appear on top of the list -->
+        <xsl:variable name="entries" select="(tei:acquisition, tei:provenance)[normalize-space(.)]"/>
+        <xsl:if test="exists($entries)">
+            <xsl:element name="h4">
+                <xsl:attribute name="class">media-heading</xsl:attribute>
+                <xsl:value-of select="wega:getLanguageString('provenance', $lang)"/>
+            </xsl:element>
+            <xsl:element name="ul">
+                <xsl:for-each select="$entries">
+                    <xsl:element name="li">
+                        <xsl:apply-templates/>
+                    </xsl:element>
+                </xsl:for-each>
+            </xsl:element>
+        </xsl:if>
     </xsl:template>
 
     <xsl:template match="tei:additional">
