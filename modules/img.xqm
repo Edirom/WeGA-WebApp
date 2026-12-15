@@ -616,7 +616,7 @@ declare function img:iiif-canvas($graphic as element(tei:graphic)) as map(*) {
         else ()
     let $page-label := 
         if($graphic/@xml:id) then $graphic/string(@xml:id)
-        else 'page' || count($graphic/preceding::tei:graphic) + 1
+        else 'page' || $graphic/position()
     let $manifest-id := controller:iiif-manifest-id($graphic/parent::tei:facsimile)
     let $canvas-id := replace($manifest-id, 'manifest.json', 'canvas/') || encode-for-uri($page-label)
     let $image-info :=
