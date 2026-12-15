@@ -1250,7 +1250,7 @@ declare
                 '“ aus der freien Enzyklopädie ',
                 <a xmlns="http://www.w3.org/1999/xhtml" href="https://de.wikipedia.org" title="Wikipedia Hauptseite">Wikipedia</a>,
                 ' und steht unter der ',
-                <a xmlns="http://www.w3.org/1999/xhtml" href="https://creativecommons.org/licenses/by-sa/3.0/deed.de">CC-BY-SA-Lizenz</a>,
+                <a xmlns="http://www.w3.org/1999/xhtml" href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC-BY-SA-Lizenz</a>,
                 '. In der Wikipedia findet sich auch die ',
                 <a xmlns="http://www.w3.org/1999/xhtml" href="{concat(replace($model('wikiUrl'), 'wiki/', 'w/index.php?title='), '&amp;action=history')}" title='Autoren und Versionsgeschichte des Wikipedia Artikels zu "{$model('wikiName')}"'>Versionsgeschichte mitsamt Autorennamen</a>,
                 ' für diesen Artikel.'
@@ -1261,7 +1261,7 @@ declare
                 '” from ',
                 <a xmlns="http://www.w3.org/1999/xhtml" href="https://en.wikipedia.org">Wikipedia</a>,
                 ' the free encyclopedia, and is released under a ',
-                <a xmlns="http://www.w3.org/1999/xhtml" href="https://creativecommons.org/licenses/by-sa/3.0/deed.en">CC-BY-SA-license</a>,
+                <a xmlns="http://www.w3.org/1999/xhtml" href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">CC-BY-SA-license</a>,
                 '. You will find the ',
                 <a xmlns="http://www.w3.org/1999/xhtml" href="{concat(replace($model('wikiUrl'), 'wiki/', 'w/index.php?title='), '&amp;action=history')}" title="Authors and revision history of the Wikipedia Article for {$model('wikiName')}">revision history along with the authors</a>,
                 ' of this article in Wikipedia.'
