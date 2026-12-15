@@ -156,7 +156,7 @@
     <xsl:template match="tei:history">
         <!-- make tei:acquisition appear on top of the list -->
         <xsl:variable name="entries" select="(tei:acquisition, tei:provenance)[normalize-space(.)]"/>
-        <xsl:if test="$entries">
+        <xsl:if test="exists($entries)">
             <xsl:element name="h4">
                 <xsl:attribute name="class">media-heading</xsl:attribute>
                 <xsl:value-of select="wega:getLanguageString('provenance', $lang)"/>
