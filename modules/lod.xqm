@@ -218,6 +218,7 @@ declare %private function lod:DC.description($model as map(*), $lang as xs:strin
             case 'orgs' return wdt:orgs($model('doc'))('title')('txt') || ': ' || str:list($model('doc')//tei:state[tei:label='Art der Institution']/tei:desc, $lang, 0, lang:get-language-string#2)
             case 'places' return lang:get-language-string('place', $lang)
             case 'works' return lang:get-language-string('workName', $lang)
+            case 'sources' return lang:get-language-string('source', $lang) || ': ' || wdt:lookup($model('docType'), $model('doc'))('title')('txt')
             case 'addenda' return lang:get-language-string($model?docType, $lang)
             case 'error' return lang:get-language-string('metaDescriptionError', $lang)
             default return wega-util:log-to-file('warn', 'Missing HTML meta description for ' || $model('docID') || ' – ' || $model('docType') || ' – ' || request:get-uri())
@@ -241,7 +242,7 @@ declare %private function lod:page-title($model as map(*), $lang as xs:string) a
         default return  
             switch($model('docType'))
             case 'persons' return concat(str:print-forename-surname(query:title($model('docID'))), ' – ', lang:get-language-string('tabTitle_bio', $lang))
-            case 'letters' case 'writings' case 'news' case 'var' case 'thematicCommentaries' case 'documents' case 'places' case 'works' case 'addenda' return wdt:lookup($model('docType'), $model('doc'))('title')('txt')
+            case 'letters' case 'writings' case 'news' case 'var' case 'thematicCommentaries' case 'documents' case 'places' case 'works' case 'sources' case 'addenda' return wdt:lookup($model('docType'), $model('doc'))('title')('txt')
             case 'diaries' return concat(query:get-authorName($model('doc')), ' – ', lang:get-language-string('diarySingleViewTitle', wdt:lookup($model('docType'), $model('doc'))('title')('txt'), $lang))
             case 'orgs' return query:title($model('docID')) || ' (' || str:list($model('doc')//tei:state[tei:label='Art der Institution']/tei:desc, $lang, 0, lang:get-language-string#2) || ') – ' || lang:get-language-string('tabTitle_bioOrgs', $lang)
             case 'error' return lang:get-language-string('metaTitleError', $lang)
@@ -266,7 +267,7 @@ declare %private function lod:DC.subject($model as map(*), $lang as xs:string) a
             case 'diaries' return string-join((lang:get-language-string('diary', $lang), query:get-authorName($model('doc'))), '; ')
             case 'news' return string-join($model('doc')//tei:keywords/tei:term, '; ')
             case 'var' return 'Varia'
-            case 'orgs' case 'works' case 'addenda' return lang:get-language-string($model?docType, $lang)
+            case 'orgs' case 'works' case 'sources' case 'addenda' return lang:get-language-string($model?docType, $lang)
             case 'places' return 'Geographica'
             default return ()
 };
