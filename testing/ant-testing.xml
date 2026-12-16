@@ -89,12 +89,37 @@
             <env key="LANG" value="C"/>
         </exec>
         <echo>${diff.grep.out}</echo>
-        <fail>
-            <condition>
-                <length string="${diff.grep.out}" trim="true" when="greater" length="0"/>
-            </condition>
-            Mismatch with expected results
-        </fail>
+        <!--
+            Record failing batches to a file instead of failing immediately (fail-at-end, cf. issue #787).
+            NB: properties set inside antcall don't propagate to the caller, hence the file-based approach.
+            Each docType writes to its own temp file to avoid race conditions in parallel execution.
+        -->
+        <condition property="diff.failed">
+            <length string="${diff.grep.out}" trim="true" when="greater" length="0"/>
+        </condition>
+        <echo xmlns:if="ant:if"  if:set="diff.failed" file="${tmp.dir}/regression-failures-${docType}.txt" append="true">== ${docType} ==${line.separator}${diff.grep.out}${line.separator}</echo>
+    </target>
+
+    <target name="check-regression-failures">
+        <description>
+            Fail the build if any regressiontest batch recorded mismatches.
+            Called by the `test` target *after* all batches have been run
+            so every docType gets checked regardless of earlier failures.
+            Merges per-docType failure files to avoid race conditions from parallel writes.
+        </description>
+        <!-- Merge all per-docType failure files into a single summary -->
+        <concat destfile="${tmp.dir}/regression-failures.txt" force="yes">
+            <fileset dir="${tmp.dir}" includes="regression-failures-*.txt"/>
+        </concat>
+        <available property="regressions.present" file="${tmp.dir}/regression-failures.txt"/>
+        <loadfile property="regression.failures" srcFile="${tmp.dir}/regression-failures.txt" failonerror="false"/>
+        <fail xmlns:if="ant:if" if:set="regressions.present" unless="regression.failures" message="Regression failures file exists but is empty - possible logic error"/>
+        <fail xmlns:if="ant:if" if:set="regressions.present">Mismatch with expected results:
+${regression.failures}</fail>
+        <!-- Clean up per-docType failure files -->
+        <delete>
+            <fileset dir="${tmp.dir}" includes="regression-failures-*.txt"/>
+        </delete>
     </target>
     
     <target name="check-html">
@@ -171,6 +196,37 @@
         </fail>
     </target>
     
+    <target name="test-external" depends="init">
+        <description>
+            Run the XQSuite functional tests for external requests (Wikipedia, Wikidata, GeoNames, BEACON, DNB, VIAF).
+            NB: these tests make live requests to external services and may fail on service hiccups,
+            therefore they are not part of the default `test` target (cf. issue #787).
+        </description>
+        <get src="http://localhost:8080/exist/rest/db/apps/WeGA-WebApp/testing/xqsuite/run-external-requests-tests.xql"
+             dest="${tmp.dir}/xqsuite-external-results.xml"/>
+        <loadfile property="xqsuite.external.results"
+                  srcFile="${tmp.dir}/xqsuite-external-results.xml"/>
+        <exec executable="${bash.command}" outputproperty="xqsuite.external.grep.out">
+            <arg value="-c"/>
+            <arg value="
+                (! grep 'failures=&quot;[1-9]' ${tmp.dir}/xqsuite-external-results.xml)
+                &amp;&amp; (! grep 'errors=&quot;[1-9]' ${tmp.dir}/xqsuite-external-results.xml)
+            "/>
+        </exec>
+        <fail>
+            Some external-requests tests failed.
+            ${xqsuite.external.results}
+            <condition>
+                <or>
+                    <length string="${xqsuite.external.grep.out}" when="greater" length="0" trim="true"/>
+                    <not>
+                        <contains string="${xqsuite.external.results}" substring="testsuite" />
+                    </not>
+                </or>
+            </condition>
+        </fail>
+    </target>
+
     <macrodef name="regressiontest">
         <attribute name="doctype"/>
         <sequential>
