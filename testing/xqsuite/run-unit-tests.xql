@@ -7,6 +7,7 @@ import module namespace test="http://exist-db.org/xquery/xqsuite" at "resource:o
 
 import module namespace bt="http://weber-gesamtausgabe.de/xqsuite/biblio-tests" at "biblio-tests.xqm";
 import module namespace configt="http://weber-gesamtausgabe.de/xqsuite/config-tests" at "config-tests.xqm";
+import module namespace at="http://weber-gesamtausgabe.de/xqsuite/api-tests" at "api-tests.xqm";
 import module namespace wdtt="http://weber-gesamtausgabe.de/xqsuite/wdt-tests" at "wdt-tests.xqm";
 
 declare option output:method "xml";
@@ -17,5 +18,6 @@ declare option output:indent "yes";
 test:suite((
     util:list-functions("http://weber-gesamtausgabe.de/xqsuite/biblio-tests"),
     util:list-functions("http://weber-gesamtausgabe.de/xqsuite/config-tests"),
+    util:list-functions("http://weber-gesamtausgabe.de/xqsuite/api-tests"),
     util:list-functions("http://weber-gesamtausgabe.de/xqsuite/wdt-tests")
 ))
