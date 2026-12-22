@@ -110,16 +110,16 @@ declare
  : Simply redirects to the right fragment from 'templates/includes'
  :)
 declare 
-    %templates:default("usage", "")
-    function search:dispatch-preview($node as node(), $model as map(*), $usage as xs:string) {
+    function search:dispatch-preview($node as node(), $model as map(*)) {
         let $docID := $model('result-page-entry')/*/data(@xml:id)
-        let $docType := config:get-doctype-by-id($docID) 
+        let $docType := config:get-doctype-by-id($docID) => string()
         let $preview-template := 
             switch($docType)
             (: Preview orgs with the person template :)
             case 'orgs' return 'persons'
             case 'var' return 'documents'
             case 'addenda' return 'documents'
+            case '' return 'gl-examples'
             default return $docType
 (:        let $log := util:log-system-out($model('docType') || ' - ' || $model('docID')):)
         (: Need to distinguish between contacts and other person previews :)
