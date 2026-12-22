@@ -9,7 +9,6 @@ declare namespace err="http://www.w3.org/2005/xqt-errors";
 declare namespace tei="http://www.tei-c.org/ns/1.0";
 declare namespace mei="http://www.music-encoding.org/ns/mei";
 declare namespace wega="http://www.weber-gesamtausgabe.de";
-declare namespace http="http://expath.org/ns/http-client";
 declare namespace math="http://www.w3.org/2005/xpath-functions/math";
 declare namespace owl="http://www.w3.org/2002/07/owl#";
 declare namespace rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#";
@@ -151,23 +150,25 @@ declare function er:resolve-rdf-resource($elem as element()) as element(er:respo
  : @return element wega:externalResource, a wrapper around er:response
  :)
 declare function er:http-get($url as xs:anyURI) as element(wega:externalResource) {
-    let $req := <http:request href="{$url}" method="get" timeout="3"><http:header name="Connection" value="close"/><http:header name="User-Agent" value="WeGA-WebApp/{config:expath-descriptor()/@version => string()}"/></http:request>
-    let $response := 
-        try { http:send-request($req) }
-        catch * {wega-util:log-to-file(if(contains($err:description, 'Read timed out')) then 'info' else 'warn', string-join(('er:http-get', $err:code, $err:description, 'URL: ' || $url), ' ;; '))}
-    let $statusCode := $response[1]/data(@status)
+    let $response :=
+        try {
+            util:eval(
+                xs:anyURI($config:app-root || '/modules/http-get.xql'),
+                false(),
+                (
+                    QName('', 'url'), $url
+                )
+            )/self::wega:externalResource
+        }
+        catch * {
+            wega-util:log-to-file(
+                if(contains($err:description, 'Read timed out')) then 'info' else 'warn',
+                string-join(('er:http-get', $err:code, $err:description, 'URL: ' || $url), ' ;; ')
+            )
+        }
     return
-        <wega:externalResource date="{current-date()}">
-            <er:response statusCode="{$statusCode}">
-                <er:headers>{
-                    for $header in $response[1]//http:header
-                    return element er:header {$header/@*}
-                }</er:headers>
-                <er:body mimetype="{$response[1]//http:body/data(@media-type)}">
-                    {$response[2]}
-                </er:body>
-            </er:response>
-        </wega:externalResource>
+        if($response) then $response
+        else <wega:externalResource date="{current-date()}"><er:response/></wega:externalResource>
 };
 
 
