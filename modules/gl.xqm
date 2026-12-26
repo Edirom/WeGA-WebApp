@@ -341,7 +341,7 @@ declare
 	%templates:wrap
 	%templates:default("lang", "en")
 	function gl:preview($node as node(), $model as map(*), $lang as xs:string) as map(*) {
-		let $codeSample := api:codeSample($model('result-page-entry'), $model)
+		let $codeSample as map(*) := api:codeSample($model('result-page-entry'), $model)(1)
 		let $doc := crud:doc($codeSample?docID)
 		let $docType := config:get-doctype-by-id($codeSample?docID)
 		return
